@@ -40,7 +40,7 @@ A CLI tool to generate and manage flavor-based environment variable files for Fl
 
 ### Prerequisites
 
-- **Dart SDK** `3.4.0` or higher
+- **Dart SDK** `3.9.0` or higher
 
 ### Dependencies
 

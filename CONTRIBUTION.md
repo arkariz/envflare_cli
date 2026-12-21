@@ -6,7 +6,7 @@ Thank you for contributing to `envflare_cli`! This guide explains how to set up 
 
 ### Prerequisites
 
-- Dart SDK `>=3.4.0 <4.0.0`
+- Dart SDK `3.11.0` or higher for development, because `test` and `build_runner` need it (the published package supports `3.9.0`)
 - `melos` installed globally if you want mono-repo tooling
 
 ### Install dependencies
