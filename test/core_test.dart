@@ -295,6 +295,25 @@ void main() {
       }),
     );
 
+    // Regression: envied only makes the generated class implement Env when there
+    // are several annotations, so a single flavor used to generate broken code.
+    test(
+      'reads the static fields envied generates for a single flavor',
+      () => inSandbox((_) async {
+        Config.init();
+        Schema.init();
+        Config.addFlavor('dev');
+        Schema.addKey('API_URL');
+
+        EnviedGenerator.generate();
+        final code = File('lib/env/env.dart').readAsStringSync();
+
+        expect(code, contains('static final Env _instance = Env._();'));
+        expect(code, contains('final String apiUrl = _EnvDev.apiUrl;'));
+        expect(code, isNot(contains('switch (flavor)')));
+      }),
+    );
+
     test(
       'refuses to generate without flavors',
       () => inSandbox((_) async {

@@ -48,19 +48,30 @@ class EnviedGenerator {
     b.writeln();
     b.writeln("  factory Env() => _instance;");
     b.writeln();
-    b.writeln("  static final Env _instance = switch (flavor) {");
-    for (final flavor in flavors) {
-      b.writeln("    '$flavor' => _Env${_cap(flavor)}(),");
+    // With a single @Envied annotation, envied generates a class with static
+    // fields that does not implement Env, so it can't be used as an instance.
+    final isSingleFlavor = flavors.length == 1;
+    if (isSingleFlavor) {
+      b.writeln("  Env._();");
+      b.writeln();
+      b.writeln("  static final Env _instance = Env._();");
+    } else {
+      b.writeln("  static final Env _instance = switch (flavor) {");
+      for (final flavor in flavors) {
+        b.writeln("    '$flavor' => _Env${_cap(flavor)}(),");
+      }
+      b.writeln("    _ => _Env${_cap(flavors.first)}(),");
+      b.writeln("  };");
     }
-    b.writeln("    _ => _Env${_cap(flavors.first)}(),");
-    b.writeln("  };");
     b.writeln();
+
+    final source = isSingleFlavor ? '_Env${_cap(flavors.first)}' : '_instance';
 
     // Generate fields
     for (final field in schema) {
       final name = _camel(field.key);
       b.writeln("  @EnviedField(varName: '${field.key}')");
-      b.writeln("  final String $name = _instance.$name;");
+      b.writeln("  final String $name = $source.$name;");
     }
 
     b.writeln("}");
