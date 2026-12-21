@@ -29,9 +29,12 @@ class WizardInitCommand implements BaseCommand {
     // Ask for flavors
     Logger.plain('🍦 Enter your flavors (environments)');
     Logger.plain(
-        '   Separate multiple flavors with comma (e.g: dev, staging, production)');
-    final flavorInput = Interactive.ask('Flavors',
-        defaultValue: 'development,staging,production');
+      '   Separate multiple flavors with comma (e.g: dev, staging, production)',
+    );
+    final flavorInput = Interactive.ask(
+      'Flavors',
+      defaultValue: 'development,staging,production',
+    );
     if (flavorInput.trim().isEmpty) {
       throw CliException('At least one flavor is required');
     }
@@ -56,10 +59,10 @@ class WizardInitCommand implements BaseCommand {
     final keyList = keyInput.isEmpty
         ? <String>[]
         : keyInput
-            .split(',')
-            .map((k) => k.trim())
-            .where((k) => k.isNotEmpty)
-            .toList();
+              .split(',')
+              .map((k) => k.trim())
+              .where((k) => k.isNotEmpty)
+              .toList();
 
     // Create schema
     Schema.addKey(keyList.join('\n'));

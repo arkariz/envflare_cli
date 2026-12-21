@@ -20,7 +20,10 @@ class EnvSyncCommand implements BaseCommand {
       for (final field in schema) {
         env.putIfAbsent(field.key, () => '');
         EnvFile.addVariable(
-            flavor: flavor, key: field.key, value: env[field.key]);
+          flavor: flavor,
+          key: field.key,
+          value: env[field.key],
+        );
       }
     }
 

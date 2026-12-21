@@ -33,7 +33,8 @@ class FlavorCommand implements BaseCommand {
       Logger.plain('  list          List all flavors');
       Logger.plain('');
       Logger.plain(
-          'Use "envflare flavor <subcommand> --help" for more information.');
+        'Use "envflare flavor <subcommand> --help" for more information.',
+      );
       return;
     }
 

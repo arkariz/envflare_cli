@@ -50,7 +50,8 @@ class CliRunner {
         } else {
           // Show global help
           Logger.plain(
-              'envflare_cli - A CLI tool for managing Flutter environment variables');
+            'envflare_cli - A CLI tool for managing Flutter environment variables',
+          );
           Logger.plain('');
           Logger.plain('Usage: envflare <command> [options]');
           Logger.plain('');
@@ -60,7 +61,8 @@ class CliRunner {
           }
           Logger.plain('');
           Logger.plain(
-              'Use "envflare <command> --help" for more information about a command.');
+            'Use "envflare <command> --help" for more information about a command.',
+          );
         }
         return;
       }

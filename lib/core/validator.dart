@@ -37,8 +37,10 @@ class Validator {
 
     if (invalidFlavors.isNotEmpty) {
       final detail = invalidFlavors.entries
-          .map((entry) =>
-              '❌ Missing or empty keys in ${entry.key}:\n${entry.value.map((key) => '- $key').join('\n')}')
+          .map(
+            (entry) =>
+                '❌ Missing or empty keys in ${entry.key}:\n${entry.value.map((key) => '- $key').join('\n')}',
+          )
           .join('\n\n');
 
       throw CliException("ENV files validation failed:\n\n$detail");

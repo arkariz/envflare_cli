@@ -40,10 +40,9 @@ class CliResult {
 /// Used by the end-to-end tests: it exercises argument parsing, output and the
 /// process exit code exactly as a user or a CI job sees them.
 Future<CliResult> envflare(List<String> args) async {
-  final result = await Process.run(
-    Platform.resolvedExecutable,
-    [p.join(_packageRoot, 'bin', 'envflare.dart'), ...args],
-    workingDirectory: Directory.current.path,
-  );
+  final result = await Process.run(Platform.resolvedExecutable, [
+    p.join(_packageRoot, 'bin', 'envflare.dart'),
+    ...args,
+  ], workingDirectory: Directory.current.path);
   return CliResult(result.exitCode, result.stdout as String);
 }

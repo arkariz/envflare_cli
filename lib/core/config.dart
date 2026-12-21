@@ -61,9 +61,9 @@ class Config {
   /// The configuration is saved with proper JSON formatting.
   static void save(List<String> flavors) {
     final json = <String, dynamic>{'flavors': flavors};
-    File(path).writeAsStringSync(
-      const JsonEncoder.withIndent('  ').convert(json),
-    );
+    File(
+      path,
+    ).writeAsStringSync(const JsonEncoder.withIndent('  ').convert(json));
   }
 
   /// Initializes the configuration file with default values.

@@ -17,13 +17,16 @@ class WizardRemoveEnvKeyCommand implements BaseCommand {
     Logger.plain('');
 
     final schemaKey = Schema.load().map((item) => item.key).toList();
-    final key =
-        Interactive.choose('Environment variable key to remove', schemaKey);
+    final key = Interactive.choose(
+      'Environment variable key to remove',
+      schemaKey,
+    );
 
     // Confirm deletion
     Logger.plain('');
-    final confirm =
-        Interactive.confirm('Remove key "$key" from schema and all flavors?');
+    final confirm = Interactive.confirm(
+      'Remove key "$key" from schema and all flavors?',
+    );
 
     if (!confirm) {
       Logger.warning('⏸️  Operation cancelled');

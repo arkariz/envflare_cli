@@ -18,11 +18,11 @@ class EnvGenerateCommand implements BaseCommand {
 
     Logger.info('Running build_runner to generate code...');
 
-    final result = await Process.run(
-      'dart',
-      ['run', 'build_runner', 'build'],
-      runInShell: true,
-    );
+    final result = await Process.run('dart', [
+      'run',
+      'build_runner',
+      'build',
+    ], runInShell: true);
 
     if (result.exitCode != 0) {
       throw CliException(result.stderr);
