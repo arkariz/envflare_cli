@@ -1,4 +1,3 @@
-
 import 'package:args/args.dart';
 import 'package:envflare_cli/commands/index.dart';
 import 'package:envflare_cli/core/index.dart';
@@ -33,7 +32,8 @@ class FlavorCommand implements BaseCommand {
       Logger.plain('  remove <NAME>  Remove a flavor');
       Logger.plain('  list          List all flavors');
       Logger.plain('');
-      Logger.plain('Use "envflare flavor <subcommand> --help" for more information.');
+      Logger.plain(
+          'Use "envflare flavor <subcommand> --help" for more information.');
       return;
     }
 

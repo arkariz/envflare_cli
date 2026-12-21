@@ -28,7 +28,9 @@ class EnvSetCommand implements BaseCommand {
 
     final flavors = EnvFile.flavors();
     if (flavor != null) {
-      if (!flavors.contains(flavor)) throw CliException('Flavor "$flavor" not found');
+      if (!flavors.contains(flavor)) {
+        throw CliException('Flavor "$flavor" not found');
+      }
 
       EnvFile.addVariable(flavor: flavor, key: key, value: value);
     } else {

@@ -33,7 +33,7 @@ class Config {
   }
 
   /// Adds a new flavor to the configuration.
-  /// 
+  ///
   /// Throws [CliException] if the flavor already exists.
   static void addFlavor(String name) {
     if (_isFlavorExists(name)) {
@@ -45,7 +45,7 @@ class Config {
   }
 
   /// Removes a flavor from the configuration.
-  /// 
+  ///
   /// Throws [CliException] if the flavor does not exist.
   static void removeFlavor(String name) {
     if (!_isFlavorExists(name)) {
@@ -74,9 +74,7 @@ class Config {
     final file = File(path);
 
     if (!file.existsSync()) {
-      file.writeAsStringSync(jsonEncode({
-        "flavors": []
-      }));
+      file.writeAsStringSync(jsonEncode({"flavors": []}));
     }
   }
 

@@ -25,7 +25,7 @@ class WizardAddFlavorCommand implements BaseCommand {
     if (schema.isNotEmpty) {
       Logger.plain('');
       Logger.plain('Set values for environment keys:');
-      
+
       for (final field in schema) {
         final value = Interactive.ask('  ${field.key}', required: false);
         EnvFile.addVariable(flavor: name, key: field.key, value: value);

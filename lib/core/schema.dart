@@ -29,9 +29,7 @@ class Schema {
       throw CliException('Missing schema');
     }
 
-    return file.readAsLinesSync()
-        .where((e) => e.trim().isNotEmpty)
-        .map((line) {
+    return file.readAsLinesSync().where((e) => e.trim().isNotEmpty).map((line) {
       return SchemaField(line);
     }).toList();
   }
@@ -49,7 +47,7 @@ class Schema {
   }
 
   /// Removes a key from the schema.
-  /// 
+  ///
   /// Throws [CliException] if the key does not exist in the schema.
   static void removeKey(String key) {
     if (!_isKeyExists(key)) {
@@ -61,7 +59,8 @@ class Schema {
     final filteredLines = lines..removeWhere((l) => l.trim() == key);
     // Keep the trailing newline: addKey appends "KEY\n", so without it the next
     // key would be glued onto the last remaining one ("API_URL" + "TOKEN").
-    file.writeAsStringSync(filteredLines.isEmpty ? '' : '${filteredLines.join('\n')}\n');
+    file.writeAsStringSync(
+        filteredLines.isEmpty ? '' : '${filteredLines.join('\n')}\n');
   }
 
   /// Creates the .env.schema file if it doesn't exist.

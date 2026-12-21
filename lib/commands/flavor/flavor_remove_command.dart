@@ -19,7 +19,7 @@ class FlavorRemoveCommand implements BaseCommand {
     final name = args.arguments.first;
     Config.removeFlavor(name);
     EnvFile.deleteEnvFile(name);
-    
+
     Logger.success('Flavor removed: $name');
   }
 }

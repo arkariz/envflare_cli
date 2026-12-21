@@ -47,7 +47,8 @@ class WizardCommand implements BaseCommand {
         break;
     }
 
-    final generate = Interactive.confirm('Do you want to generate the .env files?');
+    final generate =
+        Interactive.confirm('Do you want to generate the .env files?');
     if (generate) {
       await EnvGenerateCommand().execute(args);
     }

@@ -1,4 +1,3 @@
-
 import 'package:envflare_cli/commands/index.dart';
 import 'package:envflare_cli/core/index.dart';
 
@@ -19,7 +18,7 @@ class FlavorAddCommand implements BaseCommand {
 
     final name = args.arguments.first;
     Config.addFlavor(name);
-    
+
     for (final field in Schema.load()) {
       EnvFile.addVariable(flavor: name, key: field.key);
     }

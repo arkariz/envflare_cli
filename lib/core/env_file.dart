@@ -16,7 +16,8 @@ class EnvFile {
   }
 
   /// Adds or updates a variable in the specified flavor's environment file.
-  static void addVariable({required String flavor, required String key, String? value}) {
+  static void addVariable(
+      {required String flavor, required String key, String? value}) {
     final env = parseEnv(_getEnvFile(flavor));
     env[key] = value ?? '';
     writeEnv(_getEnvFile(flavor), env);

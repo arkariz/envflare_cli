@@ -8,7 +8,8 @@ class EnvListCommand implements BaseCommand {
   @override
   void configure(parser) {
     parser.addFlag('help', abbr: 'h', help: 'Show help');
-    parser.addOption('flavor', abbr: 'f', help: 'Show variables for a specific flavor');
+    parser.addOption('flavor',
+        abbr: 'f', help: 'Show variables for a specific flavor');
   }
 
   @override
@@ -17,14 +18,16 @@ class EnvListCommand implements BaseCommand {
 
     // If flavor is specified, show variables for that flavor only
     if (flavor != null) {
-      EnvFile.getEnvKeyPair(flavor).forEach((key, value) => Logger.info('$key=$value'));
+      EnvFile.getEnvKeyPair(flavor)
+          .forEach((key, value) => Logger.info('$key=$value'));
       return;
     }
-    
+
     // Otherwise, show variables for all flavors
     for (final flavor in EnvFile.flavors()) {
       Logger.info('--- $flavor ---');
-      EnvFile.getEnvKeyPair(flavor).forEach((key, value) => Logger.info('$key=$value'));
+      EnvFile.getEnvKeyPair(flavor)
+          .forEach((key, value) => Logger.info('$key=$value'));
     }
   }
 }

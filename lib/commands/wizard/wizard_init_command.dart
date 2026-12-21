@@ -28,9 +28,13 @@ class WizardInitCommand implements BaseCommand {
 
     // Ask for flavors
     Logger.plain('🍦 Enter your flavors (environments)');
-    Logger.plain('   Separate multiple flavors with comma (e.g: dev, staging, production)');
-    final flavorInput = Interactive.ask('Flavors', defaultValue: 'development,staging,production');
-    if (flavorInput.trim().isEmpty) throw CliException('At least one flavor is required');
+    Logger.plain(
+        '   Separate multiple flavors with comma (e.g: dev, staging, production)');
+    final flavorInput = Interactive.ask('Flavors',
+        defaultValue: 'development,staging,production');
+    if (flavorInput.trim().isEmpty) {
+      throw CliException('At least one flavor is required');
+    }
     final flavorList = flavorInput
         .split(',')
         .map((f) => f.trim())
@@ -46,7 +50,9 @@ class WizardInitCommand implements BaseCommand {
     Logger.plain('🔧 Enter environment variable keys');
     Logger.plain('   Separate multiple keys with comma (press Enter to skip)');
     final keyInput = Interactive.ask('Keys', required: true);
-    if (keyInput.trim().isEmpty) throw CliException('At least one key is required');
+    if (keyInput.trim().isEmpty) {
+      throw CliException('At least one key is required');
+    }
     final keyList = keyInput.isEmpty
         ? <String>[]
         : keyInput

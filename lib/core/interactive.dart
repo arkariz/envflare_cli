@@ -5,8 +5,10 @@ import 'package:envflare_cli/core/logger.dart';
 
 /// Utilities to prompt the user for input when running interactively.
 class Interactive {
-  static String ask(String message, {String? defaultValue, bool required = true}) {
-    final defaultFlavor = defaultValue != null ? ' use default flavor ($defaultValue)' : '';
+  static String ask(String message,
+      {String? defaultValue, bool required = true}) {
+    final defaultFlavor =
+        defaultValue != null ? ' use default flavor ($defaultValue)' : '';
 
     while (true) {
       stdout.write('$message :$defaultFlavor ');
@@ -33,7 +35,8 @@ class Interactive {
     }
   }
 
-  static String choose(String message, List<String> options, {String? defaultValue}) {
+  static String choose(String message, List<String> options,
+      {String? defaultValue}) {
     if (options.isEmpty) {
       throw CliException('No options available for $message');
     }
@@ -59,7 +62,8 @@ class Interactive {
         return selection;
       }
 
-      Logger.warning('Invalid selection. Enter the number or exact option text.');
+      Logger.warning(
+          'Invalid selection. Enter the number or exact option text.');
     }
   }
 

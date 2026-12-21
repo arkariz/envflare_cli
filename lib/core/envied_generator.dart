@@ -32,11 +32,13 @@ class EnviedGenerator {
     // Generate @Envied decorators for each flavor
     for (final flavor in flavors) {
       final className = 'Env${_cap(flavor)}';
-      b.writeln("@Envied(path: '.envs/$flavor.env', name: '$className', obfuscate: true)");
+      b.writeln(
+          "@Envied(path: '.envs/$flavor.env', name: '$className', obfuscate: true)");
     }
 
     b.writeln("final class Env {");
-    b.writeln("  static const String flavor = String.fromEnvironment('FLAVOR');");
+    b.writeln(
+        "  static const String flavor = String.fromEnvironment('FLAVOR');");
     b.writeln();
     b.writeln("  factory Env() => _instance;");
     b.writeln();
@@ -60,9 +62,8 @@ class EnviedGenerator {
     file.writeAsStringSync(b.toString());
   }
 
-  static String _camel(String s) 
-    => s.toLowerCase().split('_')
-      .fold('', (a, b) => a.isEmpty ? b : a + b[0].toUpperCase() + b.substring(1));
+  static String _camel(String s) => s.toLowerCase().split('_').fold(
+      '', (a, b) => a.isEmpty ? b : a + b[0].toUpperCase() + b.substring(1));
 
   static String _cap(String s) => s[0].toUpperCase() + s.substring(1);
 }
