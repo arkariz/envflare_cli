@@ -1,3 +1,7 @@
+## 1.0.2
+
+ - **DOCS**: add package example and format code. ([79fcb742](https://github.com/arkariz/envflare_cli/commit/79fcb7429f93745ac6947682caf250526e1f0cb1))
+
 ## 1.0.1
 
  - **FIX**: add obfuscation to Envied decorators for flavors. ([0e61ccc1](https://github.com/arkariz/envflare_cli/commit/0e61ccc17deac32136c29c9b81afae3d3da3ef37))
