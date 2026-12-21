@@ -48,11 +48,11 @@ To enable code generation features, add these to your `pubspec.yaml`:
 
 ```yaml
 dependencies:
-  envied: ^1.3.4
+  envied: ^1.3.11
 
 dev_dependencies:
   build_runner: ^2.13.1
-  envied_generator: ^1.3.4
+  envied_generator: ^1.3.11
 ```
 
 Then install:
@@ -160,6 +160,9 @@ envflare set API_URL https://dev.api.com --flavor development
 # Set a variable for all flavors
 envflare set DEBUG true
 
+# Set one shared value that every flavor inherits
+envflare set SUPPORT_EMAIL help@example.com --shared
+
 # List variables for a flavor
 envflare list --flavor development
 
@@ -169,6 +172,12 @@ envflare list
 # Remove a variable from all flavors
 envflare remove API_URL
 ```
+
+#### Shared Values
+
+`--shared` stores a value once in `.envs/_shared.env` instead of copying it to every flavor. A flavor can still override it with `envflare set KEY VALUE --flavor <name>`.
+
+`validate` and `list` use the resulting values, and `envflare generate` passes the file to `envied` through `inheritFrom`. This needs `envied` and `envied_generator` 1.3.5 or higher in your project.
 
 #### Configuration Maintenance
 ```bash
@@ -245,6 +254,7 @@ project-root/
 ├── .env.schema              # Schema defining all environment variables
 ├── .envflare_cli.json       # Configuration file with flavor list
 └── .envs/
+    ├── _shared.env          # Values every flavor inherits (optional)
     ├── dev.env              # Development environment variables
     ├── staging.env          # Staging environment variables
     └── prod.env             # Production environment variables

@@ -26,8 +26,13 @@ class WizardAddFlavorCommand implements BaseCommand {
       Logger.plain('');
       Logger.plain('Set values for environment keys:');
 
+      final shared = EnvFile.sharedVariables();
       for (final field in schema) {
-        final value = Interactive.ask('  ${field.key}', required: false);
+        final isShared = shared.containsKey(field.key);
+        final hint = isShared ? ' (press Enter to use the shared value)' : '';
+        final value = Interactive.ask('  ${field.key}$hint', required: false);
+        // An empty entry would override the shared value.
+        if (isShared && value.trim().isEmpty) continue;
         EnvFile.addVariable(flavor: name, key: field.key, value: value);
       }
     }

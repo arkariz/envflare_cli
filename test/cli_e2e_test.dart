@@ -52,6 +52,28 @@ void main() {
     }),
   );
 
+  test(
+    'shared values survive sync and flavor add',
+    () => inSandbox((_) async {
+      await envflare(['init']);
+      await envflare(['flavor', 'add', 'dev']);
+      await envflare(['add', 'A']);
+      expect((await envflare(['set', 'A', 'x', '--shared'])).exitCode, 0);
+      await envflare(['sync']);
+      await envflare(['flavor', 'add', 'prod']);
+
+      expect((await envflare(['validate'])).exitCode, 0);
+      expect(
+        (await envflare(['list', '--flavor', 'prod'])).stdout,
+        contains('A=x'),
+      );
+      expect(
+        (await envflare(['set', 'A', 'x', '--shared', '-f', 'dev'])).exitCode,
+        isNot(0),
+      );
+    }),
+  );
+
   // Regression: validate used to print the failure but exit 0, so it could not gate CI.
   test(
     'validate exits non-zero and names the missing key',

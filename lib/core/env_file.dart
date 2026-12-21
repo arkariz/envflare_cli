@@ -8,6 +8,42 @@ import 'package:path/path.dart';
 /// Provides methods to access and manage the .envs directory
 /// and individual environment files for different flavors.
 class EnvFile {
+  /// The path to the file with values that every flavor inherits.
+  static const sharedPath = '.envs/_shared.env';
+
+  /// Sets a value that every flavor inherits.
+  ///
+  /// Empty or identical entries are removed from the flavor files, because even
+  /// an empty `KEY=` overrides the shared value. Returns the flavors that keep a
+  /// different value of their own.
+  static List<String> setShared({required String key, required String value}) {
+    _dir();
+    writeEnv(File(sharedPath), {...sharedVariables(), key: value});
+
+    final overriding = <String>[];
+    for (final flavor in flavors()) {
+      final env = getEnvKeyPair(flavor);
+      final own = env[key];
+      if (own == null) continue;
+
+      if (own.trim().isEmpty || own == value) {
+        env.remove(key);
+        writeEnv(_getEnvFile(flavor), env);
+      } else {
+        overriding.add(flavor);
+      }
+    }
+    return overriding;
+  }
+
+  /// Gets the values that every flavor inherits.
+  static Map<String, String> sharedVariables() => parseEnv(File(sharedPath));
+
+  /// Gets the values a flavor ends up with: shared values, overridden by its own.
+  static Map<String, String> getResolvedKeyPair(String flavor) {
+    return {...sharedVariables(), ...getEnvKeyPair(flavor)};
+  }
+
   /// Creates an empty variable for the given key in all flavor environment files.
   static void createVariablesForFlavors({required String key, String? value}) {
     for (final flavor in flavors()) {
@@ -26,8 +62,11 @@ class EnvFile {
     writeEnv(_getEnvFile(flavor), env);
   }
 
-  /// Removes a variable from the specified flavor's environment file.
+  /// Removes a variable from the shared file and every flavor's environment file.
   static void removeVariable(String key) {
+    final shared = sharedVariables();
+    if (shared.remove(key) != null) writeEnv(File(sharedPath), shared);
+
     for (final flavor in flavors()) {
       final env = parseEnv(_getEnvFile(flavor));
       env.remove(key);

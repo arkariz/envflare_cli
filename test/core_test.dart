@@ -142,6 +142,74 @@ void main() {
     );
   });
 
+  group('Shared values', () {
+    void setUpProject() {
+      Config.init();
+      Schema.init();
+      Config.addFlavor('dev');
+      Config.addFlavor('prod');
+      Schema.addKey('A');
+    }
+
+    test(
+      'are inherited, and drop only empty or identical flavor entries',
+      () => inSandbox((_) async {
+        setUpProject();
+        Config.addFlavor('qa');
+        EnvFile.addVariable(flavor: 'dev', key: 'A');
+        EnvFile.addVariable(flavor: 'prod', key: 'A', value: 'own');
+        EnvFile.addVariable(flavor: 'qa', key: 'A', value: 'common');
+
+        expect(EnvFile.setShared(key: 'A', value: 'common'), ['prod']);
+
+        expect(EnvFile.getEnvKeyPair('dev'), isEmpty);
+        expect(EnvFile.getEnvKeyPair('qa'), isEmpty);
+        expect(EnvFile.getResolvedKeyPair('dev'), {'A': 'common'});
+        expect(EnvFile.getResolvedKeyPair('prod'), {'A': 'own'});
+        expect(Validator.validateAll, returnsNormally);
+      }),
+    );
+
+    test(
+      'an empty flavor entry overrides the shared value and fails validation',
+      () => inSandbox((_) async {
+        setUpProject();
+        EnvFile.setShared(key: 'A', value: 'common');
+        EnvFile.addVariable(flavor: 'dev', key: 'A');
+
+        expect(Validator.validateAll, throwsA(isA<CliException>()));
+      }),
+    );
+
+    test(
+      'are removed together with the key',
+      () => inSandbox((_) async {
+        setUpProject();
+        EnvFile.setShared(key: 'A', value: 'common');
+        EnvFile.removeVariable('A');
+
+        expect(EnvFile.sharedVariables(), isEmpty);
+      }),
+    );
+
+    test(
+      'are passed to envied through inheritFrom',
+      () => inSandbox((_) async {
+        setUpProject();
+        EnvFile.setShared(key: 'A', value: 'common');
+
+        EnviedGenerator.generate();
+
+        expect(
+          File('lib/env/env.dart').readAsStringSync(),
+          contains(
+            "@Envied(path: '.envs/dev.env', inheritFrom: ['.envs/_shared.env'], name: 'EnvDev', obfuscate: true)",
+          ),
+        );
+      }),
+    );
+  });
+
   group('Validator', () {
     test(
       'passes when every flavor has every schema key',

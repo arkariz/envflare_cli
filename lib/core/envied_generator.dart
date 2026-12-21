@@ -29,11 +29,15 @@ class EnviedGenerator {
     b.writeln("part 'env.g.dart';");
     b.writeln();
 
+    final inheritFrom = EnvFile.sharedVariables().isEmpty
+        ? ''
+        : "inheritFrom: ['${EnvFile.sharedPath}'], ";
+
     // Generate @Envied decorators for each flavor
     for (final flavor in flavors) {
       final className = 'Env${_cap(flavor)}';
       b.writeln(
-        "@Envied(path: '.envs/$flavor.env', name: '$className', obfuscate: true)",
+        "@Envied(path: '.envs/$flavor.env', ${inheritFrom}name: '$className', obfuscate: true)",
       );
     }
 

@@ -16,7 +16,7 @@ class Validator {
     final invalidFlavors = <String, List<String>>{};
 
     for (final flavor in EnvFile.flavors()) {
-      final env = EnvFile.getEnvKeyPair(flavor);
+      final env = EnvFile.getResolvedKeyPair(flavor);
       final invalidKeys = <String>[];
 
       for (final field in schema) {

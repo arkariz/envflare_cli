@@ -14,11 +14,11 @@ Add the code generation packages to your project's `pubspec.yaml`, then run
 
 ```yaml
 dependencies:
-  envied: ^1.3.4
+  envied: ^1.3.11
 
 dev_dependencies:
   build_runner: ^2.13.1
-  envied_generator: ^1.3.4
+  envied_generator: ^1.3.11
 ```
 
 ## 2. Create the flavors and keys

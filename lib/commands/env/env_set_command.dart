@@ -9,6 +9,12 @@ class EnvSetCommand implements BaseCommand {
   void configure(parser) {
     parser.addFlag('help', abbr: 'h', help: 'Show help');
     parser.addOption('flavor', abbr: 'f', help: 'Select flavor to update');
+    parser.addFlag(
+      'shared',
+      abbr: 's',
+      negatable: false,
+      help: 'Set one value that every flavor inherits',
+    );
   }
 
   @override
@@ -24,6 +30,19 @@ class EnvSetCommand implements BaseCommand {
     final schema = Schema.load();
     if (!schema.map((field) => field.key).contains(key)) {
       throw CliException('Key "$key" not found in schema');
+    }
+
+    if (args['shared']) {
+      if (flavor != null) {
+        throw CliException('Use either --shared or --flavor, not both');
+      }
+
+      final overriding = EnvFile.setShared(key: key, value: value);
+      Logger.success('Updated shared $key');
+      if (overriding.isNotEmpty) {
+        Logger.info('Still overridden in: ${overriding.join(', ')}');
+      }
+      return;
     }
 
     final flavors = EnvFile.flavors();
