@@ -1,3 +1,10 @@
+## 1.1.0
+
+ - **FIX**: generate valid code for a single flavor. ([04c485df](https://github.com/arkariz/envflare_cli/commit/04c485df155a0a61987afb89014c93380599dda4))
+ - **FIX**: regenerate code when env values change. ([75f71715](https://github.com/arkariz/envflare_cli/commit/75f71715814a85c1ba2722f60ad129692d029ab8))
+ - **FIX**: require Dart 3.9 and update tooling. ([cffea148](https://github.com/arkariz/envflare_cli/commit/cffea1481d43151f93a0355a64fb0300431ee9f9))
+ - **FEAT**: add shared values inherited by every flavor. ([265bcaf7](https://github.com/arkariz/envflare_cli/commit/265bcaf7a04a89010d2e541ce125bb106123c91d))
+
 ## 1.0.2
 
  - **DOCS**: add package example and format code. ([79fcb742](https://github.com/arkariz/envflare_cli/commit/79fcb7429f93745ac6947682caf250526e1f0cb1))
