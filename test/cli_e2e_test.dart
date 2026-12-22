@@ -64,7 +64,7 @@ void main() {
 
       expect((await envflare(['validate'])).exitCode, 0);
       expect(
-        (await envflare(['list', '--flavor', 'prod'])).stdout,
+        (await envflare(['list', '--flavor', 'prod', '--show-values'])).stdout,
         contains('A=x'),
       );
       expect(
@@ -243,6 +243,33 @@ void main() {
 
       expect((await envflare(['flavor', 'add', 'dev'])).exitCode, isNot(0));
       expect(File('.envflare_cli.json').readAsStringSync(), '{"flavors":[]}');
+    }),
+  );
+
+  test(
+    'list hides values unless --show-values is given',
+    () => inSandbox((_) async {
+      await envflare(['init']);
+      await envflare(['flavor', 'add', 'dev']);
+      await envflare(['add', 'TOKEN']);
+      await envflare(['add', 'UNSET']);
+      await envflare(['set', 'TOKEN', 'hunter2']);
+
+      for (final options in [
+        <String>[],
+        ['-f', 'dev'],
+      ]) {
+        final hidden = await envflare(['list', ...options]);
+        expect(hidden.exitCode, 0);
+        expect(
+          hidden.stdout,
+          allOf(contains('TOKEN=****'), contains('UNSET=(empty)')),
+        );
+        expect(hidden.stdout, isNot(contains('hunter2')));
+
+        final shown = await envflare(['list', '--show-values', ...options]);
+        expect(shown.stdout, contains('TOKEN=hunter2'));
+      }
     }),
   );
 

@@ -166,11 +166,14 @@ envflare set DEBUG true
 # Set one shared value that every flavor inherits
 envflare set SUPPORT_EMAIL help@example.com --shared
 
-# List variables for a flavor
+# List variables for a flavor (values are hidden as ****)
 envflare list --flavor development
 
 # List all variables across flavors
 envflare list
+
+# Print the values too
+envflare list --show-values
 
 # Remove a variable from all flavors
 envflare remove API_URL
