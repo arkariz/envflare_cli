@@ -1,3 +1,9 @@
+## 1.3.0
+
+ - **FIX**: fail cleanly for a missing schema and an unknown flavor. ([b6974979](https://github.com/arkariz/envflare_cli/commit/b697497971b9a81c96f1988d6f17c476af15f6de))
+ - **FEAT**: hide values in list unless --show-values is given. ([b8ef8c1a](https://github.com/arkariz/envflare_cli/commit/b8ef8c1a9c2a671ea6cc5f9a427e9d0c9ed8edf5))
+ - **FEAT**: add value types to the schema. ([27434fce](https://github.com/arkariz/envflare_cli/commit/27434fcef2b8ebd9d0283212c6ba704dc773dd76))
+
 ## 1.2.0
 
  - **FIX**: run generate without dart on the PATH and show build errors. ([d514f753](https://github.com/arkariz/envflare_cli/commit/d514f753db482361427724698f43276956a26e18))
