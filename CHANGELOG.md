@@ -1,3 +1,7 @@
+## 1.4.0
+
+ - **FEAT**: add --version, describe commands in help and print errors to stderr. ([a09137cd](https://github.com/arkariz/envflare_cli/commit/a09137cd17ee5bae3f6a68b94ed35f217f397258))
+
 ## 1.3.0
 
  - **FIX**: fail cleanly for a missing schema and an unknown flavor. ([b6974979](https://github.com/arkariz/envflare_cli/commit/b697497971b9a81c96f1988d6f17c476af15f6de))

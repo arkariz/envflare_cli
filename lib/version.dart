@@ -1,4 +1,4 @@
 /// The version of this package, printed by `envflare --version`.
 ///
 /// Written by `tool/update_version.dart`, which `melos version` runs.
-const packageVersion = '1.3.0';
+const packageVersion = '1.4.0';
