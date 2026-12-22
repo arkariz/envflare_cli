@@ -173,6 +173,13 @@ envflare list
 envflare remove API_URL
 ```
 
+#### Names and Special Characters
+
+- Flavor names use letters, digits and `_`, and start with a letter. Keys do too, and must also work as a Dart field name (`API_URL` becomes `apiUrl`), so `CLASS` or `FLAVOR` is rejected.
+- `set` stores the value literally. It adds quotes to the `.env` file when a value contains characters such as `#` or `$`. Use single quotes in your shell so that it does not change the value first: `envflare set PASSWORD 'pa$word#1'`.
+- Put `--` before a value that starts with `-`: `envflare set OFFSET -- -5`.
+- In a file you edit by hand, `$OTHER_KEY` refers to another value, and an unquoted `#` starts a comment. Comments on their own line are kept when envflare updates the file.
+
 #### Shared Values
 
 `--shared` stores a value once in `.envs/_shared.env` instead of copying it to every flavor. A flavor can still override it with `envflare set KEY VALUE --flavor <name>`.

@@ -19,12 +19,15 @@ class EnvSetCommand implements BaseCommand {
 
   @override
   Future<void> execute(args) async {
-    if (args.arguments.length < 2) {
-      throw CliException('Usage: envflare set <KEY> <VALUE>');
+    if (args.rest.length != 2) {
+      throw CliException(
+        'Usage: envflare set <KEY> <VALUE> [--flavor <NAME> | --shared]\n'
+        'Quote a value that contains spaces, and put -- before one that starts with "-".',
+      );
     }
 
-    final key = args.arguments[0];
-    final value = args.arguments[1];
+    final key = args.rest[0];
+    final value = args.rest[1];
     final flavor = args['flavor'];
 
     final schema = Schema.load();

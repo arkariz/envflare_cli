@@ -12,12 +12,12 @@ class EnvAddCommand implements BaseCommand {
 
   @override
   Future<void> execute(args) async {
-    if (args.arguments.isEmpty) {
+    if (args.rest.length != 1) {
       throw CliException('Usage: envflare add <KEY>');
     }
     Schema.load();
 
-    final key = args.arguments.first;
+    final key = args.rest.single;
     Schema.addKey(key);
     EnvFile.createVariablesForFlavors(key: key);
 

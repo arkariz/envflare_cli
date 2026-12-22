@@ -1,12 +1,14 @@
 import 'dart:io';
 
 import 'package:envflare_cli/core/index.dart';
+// ignore: implementation_imports
+import 'package:envied_generator/src/parser.dart' as envied;
 import 'package:test/test.dart';
 
 import 'support/sandbox.dart';
 
 void main() {
-  group('parseEnv / writeEnv', () {
+  group('parseEnv / updateEnv', () {
     test(
       'parses KEY=VALUE and keeps "=" inside the value',
       () => inSandbox((_) async {
@@ -30,12 +32,109 @@ void main() {
     );
 
     test(
-      'writeEnv output parses back to the same map',
+      'updateEnv output parses back to the same map',
       () => inSandbox((_) async {
         final data = {'A': '1', 'B': 'x=y', 'EMPTY': ''};
-        writeEnv(File('a.env'), data);
+        updateEnv(File('a.env'), data);
 
         expect(parseEnv(File('a.env')), data);
+      }),
+    );
+
+    // Regression: envied cuts an unquoted value at "#" and replaces "$word", so
+    // "abc#123" used to reach the app as "abc".
+    test(
+      'stores special characters so that envied reads the same value',
+      () => inSandbox((_) async {
+        final data = {
+          'HASH': 'abc#123',
+          'COLOR': '#FF0000',
+          'DOLLAR': r'pa$word',
+          'BRACES': r'${HOME}/x',
+          'SINGLE': "it's #1",
+          'DOUBLE': 'say "hi" #1',
+          'QUOTED': '"a" b',
+          'BACKSLASH': r'C:\dir\new',
+          'ESCAPED': r"a\'b",
+          'SPACES': ' padded ',
+          'JSON': r'{"a":"$b","c":[1]}',
+          'PLAIN': 'https://x.test/?q=1&r=2',
+        };
+        final file = File('a.env');
+        updateEnv(file, data);
+
+        final byEnvied = envied.Parser.parse(
+          file.readAsLinesSync(),
+        ).map((k, v) => MapEntry(k, v.interpolated));
+        expect(byEnvied, data);
+        expect(parseEnv(file), data);
+      }),
+    );
+
+    test(
+      'reads hand-written files the way envied does',
+      () => inSandbox((_) async {
+        final file = File('a.env')
+          ..writeAsStringSync(r'''
+# comment
+# OLD=1
+export HOST=x.test
+URL=https://$HOST/v1
+LITERAL='$HOST'
+DOUBLE="a\nb \"c\" ${HOST}"
+ESCAPED=\$HOST
+CUT=abc#123
+GONE=#FF0000
+NOTE=1 # it's a note
+SPACED = 2
+HOST=duplicate
+UNKNOWN=a$NOPE
+EMPTY=
+QUOTES=""
+''');
+
+        final parsed = parseEnv(file);
+        expect(
+          parsed,
+          envied.Parser.parse(
+            file.readAsLinesSync(),
+          ).map((k, v) => MapEntry(k, v.interpolated)),
+        );
+        expect(parsed['URL'], 'https://x.test/v1');
+        expect(parsed, isNot(contains('# OLD')));
+      }),
+    );
+
+    // Regression: every write used to drop comments and rewrite the whole file.
+    test(
+      'updateEnv changes only the given keys',
+      () => inSandbox((_) async {
+        final file = File('a.env')
+          ..writeAsStringSync(
+            '# keep\n\nexport A=1\nB="x" # note\n# A=old\nC=3\nA=dup\n',
+          );
+
+        updateEnv(file, {'A': '2', 'C': null, 'D': '4'});
+
+        expect(
+          file.readAsStringSync(),
+          '# keep\n\nexport A=2\nB="x" # note\n# A=old\nD=4\n',
+        );
+      }),
+    );
+
+    test(
+      'updateEnv rejects a value it cannot store and leaves the file alone',
+      () => inSandbox((_) async {
+        final file = File('a.env')..writeAsStringSync('A=1\n');
+
+        for (final value in ['two\nlines', r'#ends with \']) {
+          expect(
+            () => updateEnv(file, {'A': value}),
+            throwsA(isA<CliException>()),
+          );
+        }
+        expect(file.readAsStringSync(), 'A=1\n');
       }),
     );
   });
@@ -67,6 +166,48 @@ void main() {
       'load throws a CliException when the project is not initialized',
       () => inSandbox((_) async {
         expect(Config.load, throwsA(isA<CliException>()));
+      }),
+    );
+  });
+
+  group('Names', () {
+    test(
+      'invalid or conflicting flavors are rejected and not saved',
+      () => inSandbox((_) async {
+        Config.init();
+        Config.addFlavor('dev');
+        Config.addFlavor('qa_2');
+
+        for (final name in ['', 'dev-eu', '../evil', '_shared', '2x', 'Dev']) {
+          expect(
+            () => Config.addFlavor(name),
+            throwsA(isA<CliException>()),
+            reason: name,
+          );
+        }
+        expect(Config.getFlavors(), ['dev', 'qa_2']);
+      }),
+    );
+
+    test(
+      'invalid or conflicting keys are rejected and not saved',
+      () => inSandbox((_) async {
+        Schema.init();
+        Schema.addKey('API_URL');
+        Schema.addKey('KEY_2');
+
+        for (final key in [
+          '', 'my-key', '1ST', 'A B', 'A=B', '_A', 'A__B', 'A_', // characters
+          'CLASS', 'FLAVOR', 'HASH_CODE', // not usable as a field
+          'api_url', // same field as API_URL
+        ]) {
+          expect(
+            () => Schema.addKey(key),
+            throwsA(isA<CliException>()),
+            reason: key,
+          );
+        }
+        expect(Schema.load().map((f) => f.key), ['API_URL', 'KEY_2']);
       }),
     );
   });
@@ -211,6 +352,31 @@ void main() {
   });
 
   group('Validator', () {
+    // Regression: a project without flavors used to pass without checking anything.
+    test(
+      'fails when there are no flavors',
+      () => inSandbox((_) async {
+        Config.init();
+        Schema.init();
+
+        expect(Validator.validateAll, throwsA(isA<CliException>()));
+      }),
+    );
+
+    test(
+      'treats a value that envied reads as empty as empty',
+      () => inSandbox((_) async {
+        Config.init();
+        Schema.init();
+        Config.addFlavor('dev');
+        Schema.addKey('COLOR');
+        Directory('.envs').createSync();
+        File('.envs/dev.env').writeAsStringSync('COLOR=#FF0000\n');
+
+        expect(Validator.validateAll, throwsA(isA<CliException>()));
+      }),
+    );
+
     test(
       'passes when every flavor has every schema key',
       () => inSandbox((_) async {

@@ -20,16 +20,11 @@ class EnvSyncCommand implements BaseCommand {
 
       for (final field in schema) {
         // An empty entry would override the shared value.
-        if (!env.containsKey(field.key) && shared.containsKey(field.key)) {
+        if (env.containsKey(field.key) || shared.containsKey(field.key)) {
           continue;
         }
 
-        env.putIfAbsent(field.key, () => '');
-        EnvFile.addVariable(
-          flavor: flavor,
-          key: field.key,
-          value: env[field.key],
-        );
+        EnvFile.addVariable(flavor: flavor, key: field.key);
       }
     }
 

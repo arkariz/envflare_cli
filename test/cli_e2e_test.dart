@@ -132,4 +132,57 @@ void main() {
       expect(File('.env.schema').readAsStringSync(), 'API_URL\nTOKEN\n');
     }),
   );
+
+  // Regression: options were read as the key or the value, so
+  // `set API_URL --flavor dev` stored "--flavor" and reported success.
+  test(
+    'set accepts options in any position and rejects a wrong argument count',
+    () => inSandbox((_) async {
+      await envflare(['init']);
+      await envflare(['flavor', 'add', 'dev']);
+      await envflare(['add', 'A']);
+      String env() => File('.envs/dev.env').readAsStringSync();
+
+      expect((await envflare(['set', 'A', '-f', 'dev'])).exitCode, isNot(0));
+      expect((await envflare(['set', 'A', 'x', 'y'])).exitCode, isNot(0));
+      expect(env(), 'A=\n');
+
+      expect((await envflare(['set', '-f', 'dev', 'A', 'x'])).exitCode, 0);
+      expect(env(), 'A=x\n');
+      expect((await envflare(['set', 'A', '--', '-5'])).exitCode, 0);
+      expect(env(), 'A=-5\n');
+    }),
+  );
+
+  test(
+    'sync keeps comments and references in env files',
+    () => inSandbox((_) async {
+      await envflare(['init']);
+      await envflare(['flavor', 'add', 'dev']);
+      await envflare(['add', 'HOST']);
+      await envflare(['add', 'URL']);
+      await envflare(['add', 'TOKEN']);
+      const content = '# note\nHOST=x.test\nURL=https://\$HOST\n';
+      File('.envs/dev.env').writeAsStringSync(content);
+
+      expect((await envflare(['sync'])).exitCode, 0);
+
+      expect(File('.envs/dev.env').readAsStringSync(), '${content}TOKEN=\n');
+    }),
+  );
+
+  test(
+    'wizard init writes nothing when an answer is invalid',
+    () => inSandbox((dir) async {
+      Future<int> wizard(String answers) async =>
+          (await envflare(['wizard'], input: answers)).exitCode;
+
+      expect(await wizard('1\ndev,prod-eu\nA\nn\n'), isNot(0));
+      expect(dir.listSync(), isEmpty);
+
+      expect(await wizard('1\ndev,prod\nA,B\nn\n'), 0);
+      expect(File('.env.schema').readAsStringSync(), 'A\nB\n');
+      expect(File('.envs/prod.env').readAsStringSync(), 'A=\nB=\n');
+    }),
+  );
 }

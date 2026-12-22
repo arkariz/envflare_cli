@@ -10,12 +10,15 @@ class Validator {
   /// Checks each flavor's environment file to ensure all schema-defined
   /// keys are present and have non-empty values. Logs success for valid
   /// flavors and throws [CliException] with detailed error information
-  /// for invalid flavors.
+  /// for invalid flavors, or if there are no flavors to check.
   static void validateAll() {
     final schema = Schema.load();
+    final flavors = EnvFile.flavors();
+    if (flavors.isEmpty) throw CliException('No flavors configured');
+
     final invalidFlavors = <String, List<String>>{};
 
-    for (final flavor in EnvFile.flavors()) {
+    for (final flavor in flavors) {
       final env = EnvFile.getResolvedKeyPair(flavor);
       final invalidKeys = <String>[];
 

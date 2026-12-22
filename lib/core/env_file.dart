@@ -18,17 +18,15 @@ class EnvFile {
   /// different value of their own.
   static List<String> setShared({required String key, required String value}) {
     _dir();
-    writeEnv(File(sharedPath), {...sharedVariables(), key: value});
+    updateEnv(File(sharedPath), {key: value});
 
     final overriding = <String>[];
     for (final flavor in flavors()) {
-      final env = getEnvKeyPair(flavor);
-      final own = env[key];
+      final own = getEnvKeyPair(flavor)[key];
       if (own == null) continue;
 
       if (own.trim().isEmpty || own == value) {
-        env.remove(key);
-        writeEnv(_getEnvFile(flavor), env);
+        updateEnv(_getEnvFile(flavor), {key: null});
       } else {
         overriding.add(flavor);
       }
@@ -57,26 +55,23 @@ class EnvFile {
     required String key,
     String? value,
   }) {
-    final env = parseEnv(_getEnvFile(flavor));
-    env[key] = value ?? '';
-    writeEnv(_getEnvFile(flavor), env);
+    updateEnv(_getEnvFile(flavor), {key: value ?? ''});
   }
 
   /// Removes a variable from the shared file and every flavor's environment file.
   static void removeVariable(String key) {
-    final shared = sharedVariables();
-    if (shared.remove(key) != null) writeEnv(File(sharedPath), shared);
+    if (sharedVariables().containsKey(key)) {
+      updateEnv(File(sharedPath), {key: null});
+    }
 
     for (final flavor in flavors()) {
-      final env = parseEnv(_getEnvFile(flavor));
-      env.remove(key);
-      writeEnv(_getEnvFile(flavor), env);
+      updateEnv(_getEnvFile(flavor), {key: null});
     }
   }
 
   /// Gets the key-value pairs from the environment file of a specific flavor.
   static Map<String, String> getEnvKeyPair(String flavor) {
-    return parseEnv(_getEnvFile(flavor));
+    return parseEnv(_getEnvFile(flavor), inherited: sharedVariables());
   }
 
   /// Deletes the environment file for a specific flavor.

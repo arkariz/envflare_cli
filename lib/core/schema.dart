@@ -36,11 +36,9 @@ class Schema {
 
   /// Adds a new key to the schema.
   ///
-  /// Throws [CliException] if the key already exists in the schema.
+  /// Throws [CliException] if the key already exists or its name is invalid.
   static void addKey(String key) {
-    if (_isKeyExists(key)) {
-      throw CliException('Key "$key" already exists in schema');
-    }
+    checkKeyName(key, load().map((field) => field.key));
 
     final file = File(path);
     file.writeAsStringSync('$key\n', mode: FileMode.append);

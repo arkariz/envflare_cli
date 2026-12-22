@@ -14,11 +14,11 @@ class EnvRemoveCommand implements BaseCommand {
   Future<void> execute(args) async {
     Schema.load();
 
-    if (args.arguments.isEmpty) {
+    if (args.rest.length != 1) {
       throw CliException('Usage: envflare remove <KEY>');
     }
 
-    final key = args.arguments.first;
+    final key = args.rest.single;
     Schema.removeKey(key);
     EnvFile.removeVariable(key);
 

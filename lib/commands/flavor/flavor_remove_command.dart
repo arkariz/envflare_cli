@@ -12,11 +12,11 @@ class FlavorRemoveCommand implements BaseCommand {
 
   @override
   Future<void> execute(args) async {
-    if (args.arguments.isEmpty) {
+    if (args.rest.length != 1) {
       throw CliException('Usage: envflare flavor remove <NAME>');
     }
 
-    final name = args.arguments.first;
+    final name = args.rest.single;
     Config.removeFlavor(name);
     EnvFile.deleteEnvFile(name);
 

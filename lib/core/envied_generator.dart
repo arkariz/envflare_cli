@@ -69,7 +69,7 @@ class EnviedGenerator {
 
     // Generate fields
     for (final field in schema) {
-      final name = _camel(field.key);
+      final name = fieldName(field.key);
       b.writeln("  @EnviedField(varName: '${field.key}')");
       b.writeln("  final String $name = $source.$name;");
     }
@@ -78,14 +78,6 @@ class EnviedGenerator {
 
     file.writeAsStringSync(b.toString());
   }
-
-  static String _camel(String s) => s
-      .toLowerCase()
-      .split('_')
-      .fold(
-        '',
-        (a, b) => a.isEmpty ? b : a + b[0].toUpperCase() + b.substring(1),
-      );
 
   static String _cap(String s) => s[0].toUpperCase() + s.substring(1);
 }

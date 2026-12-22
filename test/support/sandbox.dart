@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:path/path.dart' as p;
@@ -39,10 +40,17 @@ class CliResult {
 ///
 /// Used by the end-to-end tests: it exercises argument parsing, output and the
 /// process exit code exactly as a user or a CI job sees them.
-Future<CliResult> envflare(List<String> args) async {
-  final result = await Process.run(Platform.resolvedExecutable, [
+///
+/// [input] is typed into the interactive prompts.
+Future<CliResult> envflare(List<String> args, {String? input}) async {
+  final process = await Process.start(Platform.resolvedExecutable, [
     p.join(_packageRoot, 'bin', 'envflare.dart'),
     ...args,
   ], workingDirectory: Directory.current.path);
-  return CliResult(result.exitCode, result.stdout as String);
+  if (input != null) process.stdin.write(input);
+  await process.stdin.close();
+  final stderrDone = process.stderr.drain<void>();
+  final output = await process.stdout.transform(utf8.decoder).join();
+  await stderrDone;
+  return CliResult(await process.exitCode, output);
 }

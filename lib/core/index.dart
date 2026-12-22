@@ -4,6 +4,7 @@ export 'env_file.dart';
 export 'envied_generator.dart';
 export 'interactive.dart';
 export 'logger.dart';
+export 'names.dart';
 export 'parser.dart';
 export 'schema.dart';
 export 'validator.dart';

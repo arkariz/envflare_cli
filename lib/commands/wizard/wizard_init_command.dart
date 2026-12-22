@@ -21,11 +21,6 @@ class WizardInitCommand implements BaseCommand {
     Logger.plain('🚀 Welcome to envflare_cli setup wizard!');
     Logger.plain('');
 
-    Config.init();
-    Schema.init();
-    Logger.success('Project initialized');
-    Logger.plain('');
-
     // Ask for flavors
     Logger.plain('🍦 Enter your flavors (environments)');
     Logger.plain(
@@ -44,9 +39,9 @@ class WizardInitCommand implements BaseCommand {
         .where((f) => f.isNotEmpty)
         .toList();
 
-    // Create flavors config
-    Logger.info('Creating flavors: ${flavorList.join(', ')}');
-    Config.save(flavorList);
+    for (var i = 0; i < flavorList.length; i++) {
+      checkFlavorName(flavorList[i], flavorList.take(i));
+    }
 
     // Ask for keys
     Logger.plain('');
@@ -64,8 +59,19 @@ class WizardInitCommand implements BaseCommand {
               .where((k) => k.isNotEmpty)
               .toList();
 
-    // Create schema
-    Schema.addKey(keyList.join('\n'));
+    for (var i = 0; i < keyList.length; i++) {
+      checkKeyName(keyList[i], keyList.take(i));
+    }
+
+    // Write files only once every answer is valid: a half-initialized project
+    // could not be passed to this wizard again.
+    Config.init();
+    Schema.init();
+    Logger.success('Project initialized');
+    Logger.info('Creating flavors: ${flavorList.join(', ')}');
+    Config.save(flavorList);
+    final existingKeys = Schema.load().map((field) => field.key).toSet();
+    keyList.where((key) => !existingKeys.contains(key)).forEach(Schema.addKey);
     Logger.info('Created schema with keys: ${keyList.join(', ')}');
 
     // Create flavor env files

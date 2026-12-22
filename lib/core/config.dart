@@ -34,14 +34,11 @@ class Config {
 
   /// Adds a new flavor to the configuration.
   ///
-  /// Throws [CliException] if the flavor already exists.
+  /// Throws [CliException] if the flavor already exists or its name is invalid.
   static void addFlavor(String name) {
-    if (_isFlavorExists(name)) {
-      throw CliException('Flavor "$name" already exists');
-    }
-
-    final flavors = getFlavors()..add(name);
-    save(flavors);
+    final flavors = getFlavors();
+    checkFlavorName(name, flavors);
+    save(flavors..add(name));
   }
 
   /// Removes a flavor from the configuration.
