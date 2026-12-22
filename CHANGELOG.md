@@ -1,3 +1,7 @@
+## 1.1.1
+
+ - **FIX**: keep env values intact and reject invalid input. ([3b03e016](https://github.com/arkariz/envflare_cli/commit/3b03e016282f5cd58081be24e407fecb938f9217))
+
 ## 1.1.0
 
  - **FIX**: generate valid code for a single flavor. ([04c485df](https://github.com/arkariz/envflare_cli/commit/04c485df155a0a61987afb89014c93380599dda4))
