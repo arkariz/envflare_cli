@@ -154,6 +154,9 @@ envflare flavor remove development
 # Add a variable to schema and all flavors
 envflare add API_URL
 
+# Add a variable with a type: string (default), int, double or bool
+envflare add TIMEOUT:int
+
 # Set a variable for specific flavor
 envflare set API_URL https://dev.api.com --flavor development
 
@@ -179,6 +182,20 @@ envflare remove API_URL
 - `set` stores the value literally. It adds quotes to the `.env` file when a value contains characters such as `#` or `$`. Use single quotes in your shell so that it does not change the value first: `envflare set PASSWORD 'pa$word#1'`.
 - Put `--` before a value that starts with `-`: `envflare set OFFSET -- -5`.
 - In a file you edit by hand, `$OTHER_KEY` refers to another value, and an unquoted `#` starts a comment. Comments on their own line are kept when envflare updates the file.
+
+#### Types
+
+A key is a `String` unless it has a type: `string`, `int`, `double` or `bool`. The type is stored in `.env.schema`, one key per line:
+
+```
+API_URL
+TIMEOUT:int
+DEBUG:bool
+```
+
+`Env().timeout` is then an `int`. `set` and `validate` reject a value of the wrong type; a `bool` is exactly `true` or `false`. To change the type of an existing key, edit `.env.schema` and run `envflare validate` and `envflare generate`.
+
+With more than one flavor, `int` and `bool` values are not obfuscated in the generated code, because `envied` does not support it. Keep a sensitive number as a `string`.
 
 #### Shared Values
 
@@ -248,9 +265,20 @@ Every failed command (`validate`, an unknown command, a missing project, ...) ex
 
 ```yaml
 # .github/workflows/ci.yml
+- name: Create the env files
+  env:
+    DEV_ENV: ${{ secrets.DEV_ENV }}
+    PROD_ENV: ${{ secrets.PROD_ENV }}
+  run: |
+    mkdir -p .envs
+    printf '%s\n' "$DEV_ENV" > .envs/dev.env
+    printf '%s\n' "$PROD_ENV" > .envs/prod.env
 - run: dart pub global activate envflare_cli
-- run: envflare validate   # fails the job if any flavor misses a key or has an empty value
+- run: envflare validate   # fails the job if any flavor misses a key or has an invalid value
+- run: envflare generate
 ```
+
+The `.envs` directory is not in version control, so the job has to create it first. Store the content of each `.env` file as a secret, one for every flavor (and one for `_shared.env` if you use shared values), because the generated code contains all of them. Commit `.env.schema` and `.envflare_cli.json`; they contain no values.
 
 ## 📁 Project Structure
 

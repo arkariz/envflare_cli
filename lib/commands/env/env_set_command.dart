@@ -30,10 +30,11 @@ class EnvSetCommand implements BaseCommand {
     final value = args.rest[1];
     final flavor = args['flavor'];
 
-    final schema = Schema.load();
-    if (!schema.map((field) => field.key).contains(key)) {
+    final field = Schema.load().where((field) => field.key == key).firstOrNull;
+    if (field == null) {
       throw CliException('Key "$key" not found in schema');
     }
+    field.checkValue(value);
 
     if (args['shared']) {
       if (flavor != null) {

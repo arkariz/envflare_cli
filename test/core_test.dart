@@ -285,6 +285,76 @@ QUOTES=""
     );
   });
 
+  group('Schema types', () {
+    test(
+      'are stored in the schema and removed with the key',
+      () => inSandbox((_) async {
+        Schema.init();
+        Schema.addKey('NAME:string');
+        Schema.addKey('PORT:int');
+        Schema.addKey('DEBUG: BOOL');
+
+        expect(
+          File('.env.schema').readAsStringSync(),
+          'NAME\nPORT:int\nDEBUG:bool\n',
+        );
+        expect(Schema.load().map((f) => f.type), [
+          FieldType.string,
+          FieldType.integer,
+          FieldType.boolean,
+        ]);
+
+        Schema.removeKey('PORT');
+        expect(Schema.load().map((f) => f.key), ['NAME', 'DEBUG']);
+        expect(() => Schema.addKey('DEBUG:int'), throwsA(isA<CliException>()));
+        expect(() => Schema.addKey('X:date'), throwsA(isA<CliException>()));
+      }),
+    );
+
+    test('accept only values that can be converted', () {
+      expect(FieldType.integer.accepts('-5'), isTrue);
+      expect(FieldType.integer.accepts('1.5'), isFalse);
+      expect(FieldType.decimal.accepts('1.5'), isTrue);
+      expect(FieldType.decimal.accepts('5'), isTrue);
+      expect(FieldType.decimal.accepts('x'), isFalse);
+      expect(FieldType.boolean.accepts('true'), isTrue);
+      expect(FieldType.boolean.accepts('yes'), isFalse);
+    });
+
+    test(
+      'are validated without printing the value, and used in the code',
+      () => inSandbox((_) async {
+        Config.init();
+        Schema.init();
+        Config.addFlavor('dev');
+        Schema.addKey('PORT:int');
+        Schema.addKey('NAME');
+        EnvFile.addVariable(flavor: 'dev', key: 'PORT', value: 'hunter2');
+        EnvFile.addVariable(flavor: 'dev', key: 'NAME', value: 'x');
+
+        expect(
+          Validator.validateAll,
+          throwsA(
+            isA<CliException>().having(
+              (e) => e.message,
+              'message',
+              allOf(
+                contains('wrong type in dev:\n- PORT (expected int)'),
+                isNot(contains('hunter2')),
+                isNot(contains('Missing')),
+              ),
+            ),
+          ),
+        );
+
+        EnviedGenerator.generate();
+        final code = File('lib/env/env.dart').readAsStringSync();
+        expect(code, contains('final int port = '));
+        expect(code, contains('final String name = '));
+      }),
+    );
+  });
+
   group('EnvFile', () {
     test(
       'creates, sets and removes a variable across every flavor',

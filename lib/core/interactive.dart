@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:envflare_cli/core/cli_exception.dart';
 import 'package:envflare_cli/core/logger.dart';
+import 'package:envflare_cli/core/schema.dart';
 
 /// Utilities to prompt the user for input when running interactively.
 class Interactive {
@@ -36,6 +37,19 @@ class Interactive {
       }
 
       return value;
+    }
+  }
+
+  /// Asks for an optional value until it matches the type of [field].
+  static String askValue(String message, SchemaField field) {
+    while (true) {
+      final value = ask(message, required: false);
+      try {
+        field.checkValue(value);
+        return value;
+      } on CliException catch (e) {
+        Logger.warning('${e.message}. Please try again.');
+      }
     }
   }
 

@@ -76,8 +76,14 @@ class EnviedGenerator {
     // Generate fields
     for (final field in schema) {
       final name = fieldName(field.key);
-      b.writeln("  @EnviedField(varName: '${field.key}')");
-      b.writeln("  final String $name = $source.$name;");
+      // With several annotations envied declares obfuscated int and bool fields
+      // as static, which does not compile, so those can't be obfuscated.
+      final isPlain =
+          !isSingleFlavor &&
+          (field.type == FieldType.integer || field.type == FieldType.boolean);
+      final options = isPlain ? ', obfuscate: false' : '';
+      b.writeln("  @EnviedField(varName: '${field.key}'$options)");
+      b.writeln("  final ${field.type.dartType} $name = $source.$name;");
     }
 
     b.writeln("}");

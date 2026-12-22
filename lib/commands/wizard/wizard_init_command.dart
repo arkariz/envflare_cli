@@ -46,18 +46,22 @@ class WizardInitCommand implements BaseCommand {
     // Ask for keys
     Logger.plain('');
     Logger.plain('🔧 Enter environment variable keys');
-    Logger.plain('   Separate multiple keys with comma (press Enter to skip)');
+    Logger.plain(
+      '   Separate multiple keys with comma (add :int, :double or :bool for a type, e.g: API_URL, DEBUG:bool)',
+    );
     final keyInput = Interactive.ask('Keys', required: true);
     if (keyInput.trim().isEmpty) {
       throw CliException('At least one key is required');
     }
-    final keyList = keyInput.isEmpty
+    final keySpecs = keyInput.isEmpty
         ? <String>[]
         : keyInput
               .split(',')
               .map((k) => k.trim())
               .where((k) => k.isNotEmpty)
               .toList();
+    final fields = keySpecs.map(SchemaField.parse).toList();
+    final keyList = fields.map((field) => field.key).toList();
 
     for (var i = 0; i < keyList.length; i++) {
       checkKeyName(keyList[i], keyList.take(i));
@@ -75,7 +79,9 @@ class WizardInitCommand implements BaseCommand {
     Logger.info('Creating flavors: ${flavorList.join(', ')}');
     Config.save(flavorList);
     final existingKeys = Schema.load().map((field) => field.key).toSet();
-    keyList.where((key) => !existingKeys.contains(key)).forEach(Schema.addKey);
+    for (final field in fields) {
+      if (!existingKeys.contains(field.key)) Schema.addKey('$field');
+    }
     Logger.info('Created schema with keys: ${keyList.join(', ')}');
 
     // Create flavor env files

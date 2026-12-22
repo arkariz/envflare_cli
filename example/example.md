@@ -32,7 +32,7 @@ envflare flavor add dev
 envflare flavor add prod
 
 envflare add API_BASE_URL
-envflare add DEBUG_MODE
+envflare add DEBUG_MODE:bool
 ```
 
 ## 3. Set a value for each flavor
@@ -72,7 +72,7 @@ import 'package:my_app/env/env.dart';
 void main() {
   print(Env.flavor);
   print(Env().apiBaseUrl);
-  print(Env().debugMode); // Values are always strings.
+  print(Env().debugMode); // A bool, because the key was added with :bool.
 }
 ```
 

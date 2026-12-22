@@ -30,7 +30,7 @@ class WizardAddFlavorCommand implements BaseCommand {
       for (final field in schema) {
         final isShared = shared.containsKey(field.key);
         final hint = isShared ? ' (press Enter to use the shared value)' : '';
-        final value = Interactive.ask('  ${field.key}$hint', required: false);
+        final value = Interactive.askValue('  ${field.key}$hint', field);
         // An empty entry would override the shared value.
         if (isShared && value.trim().isEmpty) continue;
         EnvFile.addVariable(flavor: name, key: field.key, value: value);
