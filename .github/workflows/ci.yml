@@ -8,15 +8,25 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # The oldest version that pubspec.yaml allows, and the current one.
+        sdk: ['3.9.0', stable]
     steps:
       - uses: actions/checkout@v7
 
       - uses: dart-lang/setup-dart@v1
         with:
-          sdk: stable
+          sdk: ${{ matrix.sdk }}
 
       - name: Install dependencies
         run: dart pub get
+
+      # Formatting can differ between SDK versions, so only one is checked.
+      - name: Check formatting
+        if: matrix.sdk == 'stable'
+        run: dart format --output=none --set-exit-if-changed .
 
       - name: Analyze
         run: dart analyze
