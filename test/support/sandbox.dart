@@ -30,10 +30,11 @@ Future<T> inSandbox<T>(Future<T> Function(Directory dir) body) async {
 
 /// The result of running the real CLI as a subprocess.
 class CliResult {
-  CliResult(this.exitCode, this.stdout);
+  CliResult(this.exitCode, this.stdout, this.stderr);
 
   final int exitCode;
   final String stdout;
+  final String stderr;
 }
 
 /// Runs `envflare <args>` as a separate process in the current (sandbox) directory.
@@ -56,8 +57,7 @@ Future<CliResult> envflare(
   );
   if (input != null) process.stdin.write(input);
   await process.stdin.close();
-  final stderrDone = process.stderr.drain<void>();
+  final errors = process.stderr.transform(utf8.decoder).join();
   final output = await process.stdout.transform(utf8.decoder).join();
-  await stderrDone;
-  return CliResult(await process.exitCode, output);
+  return CliResult(await process.exitCode, output, await errors);
 }

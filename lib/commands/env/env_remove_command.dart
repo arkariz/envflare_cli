@@ -1,9 +1,15 @@
 import 'package:envflare_cli/commands/index.dart';
 import 'package:envflare_cli/core/index.dart';
 
-class EnvRemoveCommand implements BaseCommand {
+class EnvRemoveCommand extends BaseCommand {
   @override
   String get name => 'remove';
+
+  @override
+  String get description => 'Remove a key from the schema and every flavor';
+
+  @override
+  String get arguments => '<KEY>';
 
   @override
   void configure(parser) {

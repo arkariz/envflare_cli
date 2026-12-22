@@ -58,7 +58,7 @@ void main() {
         }
 
         final generate = await envflare(['generate']);
-        expect(generate.exitCode, 0, reason: generate.stdout);
+        expect(generate.exitCode, 0, reason: generate.stderr);
 
         for (final flavor in flavors) {
           final run = await dart(['run', '-DFLAVOR=$flavor', 'main.dart']);

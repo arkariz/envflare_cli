@@ -5,9 +5,12 @@ import 'package:envflare_cli/commands/wizard/wizard_add_env_key_command.dart';
 import 'package:envflare_cli/commands/wizard/wizard_remove_env_key_command.dart';
 import 'package:envflare_cli/core/index.dart';
 
-class WizardCommand implements BaseCommand {
+class WizardCommand extends BaseCommand {
   @override
   String get name => 'wizard';
+
+  @override
+  String get description => 'Set up flavors and keys step by step';
 
   @override
   void configure(parser) {

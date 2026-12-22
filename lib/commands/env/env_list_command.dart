@@ -1,9 +1,12 @@
 import 'package:envflare_cli/commands/index.dart';
 import 'package:envflare_cli/core/index.dart';
 
-class EnvListCommand implements BaseCommand {
+class EnvListCommand extends BaseCommand {
   @override
   String get name => 'list';
+
+  @override
+  String get description => 'List keys and whether they have a value';
 
   @override
   void configure(parser) {

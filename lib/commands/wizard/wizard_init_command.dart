@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:envflare_cli/commands/index.dart';
 import 'package:envflare_cli/core/index.dart';
 
-class WizardInitCommand implements BaseCommand {
+class WizardInitCommand extends BaseCommand {
   @override
   String get name => 'wizard:init';
 

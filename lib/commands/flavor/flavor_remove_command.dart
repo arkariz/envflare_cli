@@ -1,7 +1,7 @@
 import 'package:envflare_cli/commands/index.dart';
 import 'package:envflare_cli/core/index.dart';
 
-class FlavorRemoveCommand implements BaseCommand {
+class FlavorRemoveCommand extends BaseCommand {
   @override
   String get name => 'flavor:remove';
 

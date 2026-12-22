@@ -1,9 +1,12 @@
 import 'package:envflare_cli/commands/index.dart';
 import 'package:envflare_cli/core/index.dart';
 
-class EnvSyncCommand implements BaseCommand {
+class EnvSyncCommand extends BaseCommand {
   @override
   String get name => 'sync';
+
+  @override
+  String get description => 'Add missing keys to every flavor';
 
   @override
   void configure(parser) {

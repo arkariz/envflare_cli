@@ -1,7 +1,7 @@
 import 'package:envflare_cli/commands/index.dart';
 import 'package:envflare_cli/core/index.dart';
 
-class WizardRemoveEnvKeyCommand implements BaseCommand {
+class WizardRemoveEnvKeyCommand extends BaseCommand {
   @override
   String get name => 'wizard:remove-env-key';
 

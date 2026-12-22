@@ -77,6 +77,7 @@ dart pub global activate envflare_cli
 
 Verify installation:
 ```bash
+envflare --version
 envflare --help
 ```
 
@@ -354,6 +355,7 @@ Before opening a PR, run the checks CI runs:
 
 ```bash
 dart pub get
+dart format .
 dart analyze
 dart test   # the tests change the working directory, so files run one at a time (see dart_test.yaml)
 ```

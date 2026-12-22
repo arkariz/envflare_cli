@@ -1,9 +1,15 @@
 import 'package:envflare_cli/commands/index.dart';
 import 'package:envflare_cli/core/index.dart';
 
-class EnvAddCommand implements BaseCommand {
+class EnvAddCommand extends BaseCommand {
   @override
   String get name => 'add';
+
+  @override
+  String get description => 'Add a key to the schema and every flavor';
+
+  @override
+  String get arguments => '<KEY>[:string|int|double|bool]';
 
   @override
   void configure(parser) {

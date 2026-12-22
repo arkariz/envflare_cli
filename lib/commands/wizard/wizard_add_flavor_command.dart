@@ -1,7 +1,7 @@
 import 'package:envflare_cli/commands/index.dart';
 import 'package:envflare_cli/core/index.dart';
 
-class WizardAddFlavorCommand implements BaseCommand {
+class WizardAddFlavorCommand extends BaseCommand {
   @override
   String get name => 'wizard:add-flavor';
 

@@ -1,7 +1,7 @@
 import 'package:envflare_cli/commands/index.dart';
 import 'package:envflare_cli/core/index.dart';
 
-class FlavorListCommand implements BaseCommand {
+class FlavorListCommand extends BaseCommand {
   @override
   String get name => 'flavor:list';
 

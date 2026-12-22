@@ -8,6 +8,12 @@ abstract class BaseCommand {
   /// The name of this command as used in the CLI.
   String get name;
 
+  /// One line that says what this command does, shown in the help.
+  String get description => '';
+
+  /// The arguments this command takes, as shown in the usage line.
+  String get arguments => '';
+
   /// Configures the argument parser for this command.
   ///
   /// Add command-specific options and flags to the provided parser.

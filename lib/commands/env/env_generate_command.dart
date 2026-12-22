@@ -4,9 +4,12 @@ import 'package:envflare_cli/commands/index.dart';
 import 'package:envflare_cli/core/index.dart';
 import 'package:path/path.dart' as p;
 
-class EnvGenerateCommand implements BaseCommand {
+class EnvGenerateCommand extends BaseCommand {
   @override
   String get name => 'generate';
+
+  @override
+  String get description => 'Generate the Dart code with envied';
 
   @override
   void configure(parser) {

@@ -1,7 +1,7 @@
 import 'package:envflare_cli/commands/index.dart';
 import 'package:envflare_cli/core/index.dart';
 
-class FlavorAddCommand implements BaseCommand {
+class FlavorAddCommand extends BaseCommand {
   @override
   String get name => 'flavor:add';
 

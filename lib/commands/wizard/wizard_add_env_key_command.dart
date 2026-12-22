@@ -1,7 +1,7 @@
 import 'package:envflare_cli/commands/index.dart';
 import 'package:envflare_cli/core/index.dart';
 
-class WizardAddEnvKeyCommand implements BaseCommand {
+class WizardAddEnvKeyCommand extends BaseCommand {
   @override
   String get name => 'wizard:add-env-key';
 

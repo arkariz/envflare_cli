@@ -2,9 +2,15 @@ import 'package:args/args.dart';
 import 'package:envflare_cli/commands/index.dart';
 import 'package:envflare_cli/core/index.dart';
 
-class FlavorCommand implements BaseCommand {
+class FlavorCommand extends BaseCommand {
   @override
   String get name => 'flavor';
+
+  @override
+  String get description => 'Add, remove or list flavors';
+
+  @override
+  String get arguments => '<add|remove|list>';
 
   @override
   void configure(ArgParser parser) {

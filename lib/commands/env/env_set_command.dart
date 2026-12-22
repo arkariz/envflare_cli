@@ -1,9 +1,16 @@
 import 'package:envflare_cli/commands/index.dart';
 import 'package:envflare_cli/core/index.dart';
 
-class EnvSetCommand implements BaseCommand {
+class EnvSetCommand extends BaseCommand {
   @override
   String get name => 'set';
+
+  @override
+  String get description =>
+      'Set a value for one flavor, all flavors, or as shared';
+
+  @override
+  String get arguments => '<KEY> <VALUE>';
 
   @override
   void configure(parser) {

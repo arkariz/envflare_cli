@@ -86,7 +86,7 @@ void main() {
 
       expect(r.exitCode, isNot(0));
       expect(
-        r.stdout,
+        r.stderr,
         allOf(contains('Missing or empty keys in dev'), contains('- API_URL')),
       );
     }),
@@ -210,7 +210,7 @@ void main() {
       final r = await envflare(['generate'], environment: {'PATH': ''});
 
       expect(r.exitCode, isNot(0));
-      expect(r.stdout, contains('build_runner`'));
+      expect(r.stderr, contains('build_runner`'));
     }),
   );
 
@@ -279,6 +279,57 @@ void main() {
       await envflare(['init']);
 
       expect((await envflare(['list', '-f', 'nope'])).exitCode, isNot(0));
+    }),
+  );
+
+  test('--version prints the version in pubspec.yaml', () async {
+    final pubspec = File('pubspec.yaml').readAsStringSync();
+    final r = await envflare(['--version']);
+
+    expect(r.exitCode, 0);
+    expect(
+      pubspec,
+      contains('\nversion: ${r.stdout.trim().split(' ').last}\n'),
+    );
+  });
+
+  test(
+    'help describes every command and its arguments',
+    () => inSandbox((_) async {
+      final help = (await envflare(['--help'])).stdout;
+      expect(help, contains(RegExp(r'sync +Add missing keys')));
+      expect(help, contains('--version'));
+
+      final set = await envflare(['set', '--help']);
+      expect(set.stdout, contains('envflare set <KEY> <VALUE> [options]'));
+      expect((await envflare(['--help', 'set'])).stdout, set.stdout);
+
+      final flavor = await envflare(['flavor', 'add', '--help']);
+      expect(flavor.stdout, contains('envflare flavor add <NAME>'));
+      expect(
+        (await envflare(['flavor', '--help'])).stdout,
+        contains('Subcommands:'),
+      );
+
+      // A leading --help shows help instead of running the command.
+      await envflare(['init']);
+      final leading = await envflare(['--help', 'flavor', 'add', 'dev']);
+      expect(leading.stdout, contains('envflare flavor <add|remove|list>'));
+      expect(
+        (await envflare(['flavor', 'list'])).stdout,
+        isNot(contains('dev')),
+      );
+    }),
+  );
+
+  test(
+    'errors go to stderr, without a stack of technical detail',
+    () => inSandbox((_) async {
+      final r = await envflare(['--nope']);
+
+      expect(r.exitCode, isNot(0));
+      expect(r.stdout, isEmpty);
+      expect(r.stderr, allOf(contains('--nope'), isNot(contains('Exception'))));
     }),
   );
 }

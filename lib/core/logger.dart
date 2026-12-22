@@ -17,7 +17,7 @@ class Logger {
   /// Logs a warning message.
   static void warning(String msg) => _log(msg, LogLevel.warning);
 
-  /// Logs an error message.
+  /// Logs an error message to stderr.
   static void error(String msg) => _log(msg, LogLevel.error);
 
   /// Logs a plain message without any formatting or icons.
@@ -32,6 +32,7 @@ class Logger {
       LogLevel.error => '❌',
     };
 
-    stdout.writeln('$icon $msg');
+    final sink = level == LogLevel.error ? stderr : stdout;
+    sink.writeln('$icon $msg');
   }
 }

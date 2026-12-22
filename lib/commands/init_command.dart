@@ -1,9 +1,13 @@
 import 'package:envflare_cli/commands/index.dart';
 import 'package:envflare_cli/core/index.dart';
 
-class InitCommand implements BaseCommand {
+class InitCommand extends BaseCommand {
   @override
   String get name => 'init';
+
+  @override
+  String get description =>
+      'Create the schema and config files in this project';
 
   @override
   void configure(parser) {
