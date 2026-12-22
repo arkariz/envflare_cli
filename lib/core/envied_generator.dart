@@ -11,7 +11,9 @@ class EnviedGenerator {
   ///
   /// Creates a Dart class that uses envied to load environment variables
   /// for all configured flavors. The generated code provides type-safe
-  /// access to environment variables based on the current FLAVOR.
+  /// access to environment variables based on the current FLAVOR. Without a
+  /// FLAVOR it uses the first flavor; an unknown FLAVOR throws at runtime, so a
+  /// typo can't ship the values of another flavor.
   static void generate() {
     final schema = Schema.load();
     final flavors = EnvFile.flavors();
@@ -54,15 +56,19 @@ class EnviedGenerator {
     if (isSingleFlavor) {
       b.writeln("  Env._();");
       b.writeln();
-      b.writeln("  static final Env _instance = Env._();");
-    } else {
-      b.writeln("  static final Env _instance = switch (flavor) {");
-      for (final flavor in flavors) {
-        b.writeln("    '$flavor' => _Env${_cap(flavor)}(),");
-      }
-      b.writeln("    _ => _Env${_cap(flavors.first)}(),");
-      b.writeln("  };");
     }
+    b.writeln("  static final Env _instance = switch (flavor) {");
+    for (final flavor in flavors) {
+      final pattern = flavor == flavors.first ? "'' || '$flavor'" : "'$flavor'";
+      final instance = isSingleFlavor ? 'Env._()' : '_Env${_cap(flavor)}()';
+      b.writeln("    $pattern => $instance,");
+    }
+    b.writeln("    _ => throw StateError(");
+    b.writeln(
+      "      'Unknown FLAVOR \"\$flavor\". Expected one of: ${flavors.join(', ')}',",
+    );
+    b.writeln("    ),");
+    b.writeln("  };");
     b.writeln();
 
     final source = isSingleFlavor ? '_Env${_cap(flavors.first)}' : '_instance';

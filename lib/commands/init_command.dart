@@ -14,7 +14,11 @@ class InitCommand implements BaseCommand {
   Future<void> execute(args) async {
     Config.init();
     Schema.init();
+    final ignored = Gitignore.init();
 
     Logger.success('Initialized');
+    if (ignored.isNotEmpty) {
+      Logger.info('Added to .gitignore: ${ignored.join(', ')}');
+    }
   }
 }

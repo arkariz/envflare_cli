@@ -170,6 +170,33 @@ QUOTES=""
     );
   });
 
+  group('Gitignore', () {
+    test(
+      'is created with every entry and not changed again',
+      () => inSandbox((_) async {
+        expect(Gitignore.init(), Gitignore.entries);
+        final content = File('.gitignore').readAsStringSync();
+
+        expect(Gitignore.init(), isEmpty);
+        expect(File('.gitignore').readAsStringSync(), content);
+      }),
+    );
+
+    test(
+      'keeps existing lines and adds only what is missing',
+      () => inSandbox((_) async {
+        File('.gitignore').writeAsStringSync('build/\n/.envs'); // no newline
+
+        expect(Gitignore.init(), ['lib/env/env.g.dart']);
+        expect(
+          File('.gitignore').readAsStringSync(),
+          'build/\n/.envs\n\n'
+          '# Environment values (envflare_cli)\nlib/env/env.g.dart\n',
+        );
+      }),
+    );
+  });
+
   group('Names', () {
     test(
       'invalid or conflicting flavors are rejected and not saved',
@@ -456,8 +483,12 @@ QUOTES=""
           code,
           contains('final String apiBaseUrl = _instance.apiBaseUrl;'),
         );
-        // An unknown --dart-define=FLAVOR falls back to the first flavor.
-        expect(code, contains('_ => _EnvDev()'));
+        // Without a FLAVOR the first flavor is used. An unknown one must throw:
+        // it used to fall back too, so a typo could ship the wrong values.
+        expect(code, contains("'' || 'dev' => _EnvDev(),"));
+        expect(code, contains("'prod' => _EnvProd(),"));
+        expect(code, contains('_ => throw StateError('));
+        expect(code, contains('Expected one of: dev, prod'));
       }),
     );
 
@@ -474,9 +505,9 @@ QUOTES=""
         EnviedGenerator.generate();
         final code = File('lib/env/env.dart').readAsStringSync();
 
-        expect(code, contains('static final Env _instance = Env._();'));
+        expect(code, contains("'' || 'dev' => Env._(),"));
+        expect(code, contains('_ => throw StateError('));
         expect(code, contains('final String apiUrl = _EnvDev.apiUrl;'));
-        expect(code, isNot(contains('switch (flavor)')));
       }),
     );
 

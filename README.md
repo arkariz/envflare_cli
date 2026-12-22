@@ -135,7 +135,7 @@ For more control, use individual commands:
 ```bash
 envflare init
 ```
-Creates `.env.schema` and `.envflare_cli.json` in your project root.
+Creates `.env.schema` and `.envflare_cli.json` in your project root, and adds `.envs/` and `lib/env/env.g.dart` to `.gitignore`, because both contain your values. In a project set up with an older version, run `envflare init` again to add them; nothing else is changed.
 
 #### Flavor Management
 ```bash
@@ -200,7 +200,7 @@ envflare validate
 # Generate Dart code from .env files
 envflare generate
 ```
-Creates environment classes using the `envied` package for secure variable access. See [Security](#-security) section for details on how `envied` protects your environment variables.
+Creates environment classes using the `envied` package for secure variable access. Choose the flavor with `--dart-define=FLAVOR=prod`. Without it, the first flavor is used; an unknown name throws an error when `Env()` is first used. See [Security](#-security) section for details on how `envied` protects your environment variables.
 
 ## 📚 Example Workflows
 
@@ -284,7 +284,7 @@ project-root/
 ### ✅ What It Helps With
 
 * **Type-safe access** — Compile-time verification of environment variables
-* **Keeps `.env` files out of source control** — Prevents accidental commits via `.gitignore`
+* **Keeps `.env` files out of source control** — `envflare init` adds them to `.gitignore`
 * **Configuration per flavor** — Manage different values for development, staging, production
 * **Code obfuscation** — Makes static extraction of values harder
 * **Reduces accidental plaintext secrets** — Keeps configuration out of source files

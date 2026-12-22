@@ -45,8 +45,8 @@ envflare set DEBUG_MODE true --flavor dev
 envflare set DEBUG_MODE false --flavor prod
 ```
 
-The values are stored in `.envs/dev.env` and `.envs/prod.env`. Add `.envs/` and
-the generated `lib/env/env.g.dart` to your `.gitignore`.
+The values are stored in `.envs/dev.env` and `.envs/prod.env`. `envflare init`
+adds `.envs/` and the generated `lib/env/env.g.dart` to your `.gitignore`.
 
 ## 4. Validate and generate
 
@@ -77,7 +77,7 @@ void main() {
 ```
 
 Choose the flavor with the `FLAVOR` define. Without it, the first flavor is
-used.
+used. An unknown name throws an error.
 
 ```bash
 flutter run --dart-define=FLAVOR=prod

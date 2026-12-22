@@ -67,7 +67,11 @@ class WizardInitCommand implements BaseCommand {
     // could not be passed to this wizard again.
     Config.init();
     Schema.init();
+    final ignored = Gitignore.init();
     Logger.success('Project initialized');
+    if (ignored.isNotEmpty) {
+      Logger.info('Added to .gitignore: ${ignored.join(', ')}');
+    }
     Logger.info('Creating flavors: ${flavorList.join(', ')}');
     Config.save(flavorList);
     final existingKeys = Schema.load().map((field) => field.key).toSet();
