@@ -42,11 +42,29 @@ class EnvFile {
     return {...sharedVariables(), ...getEnvKeyPair(flavor)};
   }
 
-  /// Creates an empty variable for the given key in all flavor environment files.
-  static void createVariablesForFlavors({required String key, String? value}) {
+  /// Creates an empty variable for the given key in every flavor that lacks it.
+  static void createVariablesForFlavors({required String key}) {
     for (final flavor in flavors()) {
-      addVariable(flavor: flavor, key: key, value: value);
+      addMissing(flavor: flavor, key: key);
     }
+  }
+
+  /// Adds an empty variable, unless the flavor already has or inherits one.
+  ///
+  /// An existing value must stay, and an empty entry would override a shared one.
+  static void addMissing({required String flavor, required String key}) {
+    if (getResolvedKeyPair(flavor).containsKey(key)) return;
+    addVariable(flavor: flavor, key: key);
+  }
+
+  /// Stores an answer from the wizard, where an empty one means "not now".
+  static void addAnswer({
+    required String flavor,
+    required String key,
+    required String value,
+  }) {
+    if (value.isEmpty) return addMissing(flavor: flavor, key: key);
+    addVariable(flavor: flavor, key: key, value: value);
   }
 
   /// Adds or updates a variable in the specified flavor's environment file.
@@ -82,6 +100,32 @@ class EnvFile {
 
   /// Gets the list of all configured flavors.
   static List<String> flavors() => Config.getFlavors();
+
+  /// Gets the configured flavors, or throws [CliException] if there are none.
+  static List<String> requireFlavors() {
+    final all = flavors();
+    if (all.isEmpty) {
+      throw CliException(
+        'No flavors yet. Add one with "envflare flavor add <NAME>".',
+      );
+    }
+    return all;
+  }
+
+  /// Checks that [flavor] is configured.
+  static void checkFlavor(String flavor) {
+    final all = requireFlavors();
+    if (!all.contains(flavor)) {
+      throw CliException(
+        'Flavor "$flavor" not found. Flavors: ${all.join(', ')}',
+      );
+    }
+  }
+
+  /// The flavors that have a non-empty value of their own for [key].
+  static List<String> flavorsWithValue(String key) => flavors()
+      .where((flavor) => getEnvKeyPair(flavor)[key]?.trim().isNotEmpty ?? false)
+      .toList();
 
   /// Gets the environment file for a specific flavor.
   ///

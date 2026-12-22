@@ -21,11 +21,8 @@ class FlavorAddCommand extends BaseCommand {
     final schema = Schema.load();
     Config.addFlavor(name);
 
-    final shared = EnvFile.sharedVariables();
     for (final field in schema) {
-      // An empty entry would override the shared value.
-      if (shared.containsKey(field.key)) continue;
-      EnvFile.addVariable(flavor: name, key: field.key);
+      EnvFile.addMissing(flavor: name, key: field.key);
     }
 
     Logger.success('Flavor added: $name');

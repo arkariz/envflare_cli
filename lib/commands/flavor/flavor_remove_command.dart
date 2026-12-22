@@ -8,6 +8,12 @@ class FlavorRemoveCommand extends BaseCommand {
   @override
   void configure(parser) {
     parser.addFlag('help', abbr: 'h', help: 'Show help');
+    parser.addFlag(
+      'yes',
+      abbr: 'y',
+      negatable: false,
+      help: 'Remove values without asking',
+    );
   }
 
   @override
@@ -17,6 +23,18 @@ class FlavorRemoveCommand extends BaseCommand {
     }
 
     final name = args.rest.single;
+    EnvFile.checkFlavor(name);
+
+    final keys = EnvFile.getEnvKeyPair(name).entries
+        .where((entry) => entry.value.trim().isNotEmpty)
+        .map((entry) => entry.key);
+    if (keys.isNotEmpty) {
+      Interactive.confirmLoss(
+        'This deletes the values in $name of: ${keys.join(', ')}',
+        yes: args['yes'],
+      );
+    }
+
     Config.removeFlavor(name);
     EnvFile.deleteEnvFile(name);
 

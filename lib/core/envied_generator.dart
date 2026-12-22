@@ -16,11 +16,7 @@ class EnviedGenerator {
   /// typo can't ship the values of another flavor.
   static void generate() {
     final schema = Schema.load();
-    final flavors = EnvFile.flavors();
-
-    if (flavors.isEmpty) {
-      throw CliException('No flavors found');
-    }
+    final flavors = EnvFile.requireFlavors();
 
     Directory('lib/env').createSync(recursive: true);
 

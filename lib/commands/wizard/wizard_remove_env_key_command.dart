@@ -25,7 +25,8 @@ class WizardRemoveEnvKeyCommand extends BaseCommand {
     // Confirm deletion
     Logger.plain('');
     final confirm = Interactive.confirm(
-      'Remove key "$key" from schema and all flavors?',
+      'Remove key "$key" and its values from schema and all flavors?',
+      defaultValue: false,
     );
 
     if (!confirm) {

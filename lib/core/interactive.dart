@@ -11,12 +11,10 @@ class Interactive {
     String? defaultValue,
     bool required = true,
   }) {
-    final defaultFlavor = defaultValue != null
-        ? ' use default flavor ($defaultValue)'
-        : '';
+    final hint = defaultValue != null ? ' (default: $defaultValue)' : '';
 
     while (true) {
-      stdout.write('$message :$defaultFlavor ');
+      stdout.write('$message$hint: ');
       final input = stdin.readLineSync();
       if (input == null) {
         throw CliException('Input was closed.');
@@ -40,16 +38,47 @@ class Interactive {
     }
   }
 
-  /// Asks for an optional value until it matches the type of [field].
-  static String askValue(String message, SchemaField field) {
+  /// Asks until [parse] accepts the answer, and returns its result.
+  static T askUntilValid<T>(
+    String message,
+    T Function(String input) parse, {
+    String? defaultValue,
+    bool required = true,
+  }) {
     while (true) {
-      final value = ask(message, required: false);
+      final input = ask(
+        message,
+        defaultValue: defaultValue,
+        required: required,
+      );
       try {
-        field.checkValue(value);
-        return value;
+        return parse(input);
       } on CliException catch (e) {
         Logger.warning('${e.message}. Please try again.');
       }
+    }
+  }
+
+  /// Asks for an optional value until it matches the type of [field].
+  static String askValue(String message, SchemaField field) {
+    return askUntilValid(message, (value) {
+      field.checkValue(value);
+      return value;
+    }, required: false);
+  }
+
+  /// Asks before values are lost, unless the user passed `--yes`.
+  ///
+  /// The env files are not in version control, so a lost value can't be
+  /// restored. Throws [CliException] if the user declines or can't be asked.
+  static void confirmLoss(String message, {required bool yes}) {
+    if (yes) return;
+    if (!stdin.hasTerminal) {
+      throw CliException('$message\nAdd --yes to confirm.');
+    }
+    Logger.warning(message);
+    if (!confirm('Continue?', defaultValue: false)) {
+      throw CliException('Cancelled, nothing was changed');
     }
   }
 
@@ -103,7 +132,11 @@ class Interactive {
     final suffix = defaultValue ? ' [Y/n]' : ' [y/N]';
     while (true) {
       stdout.write('$message$suffix: ');
-      final input = stdin.readLineSync()?.trim().toLowerCase() ?? '';
+      final line = stdin.readLineSync();
+      if (line == null) {
+        throw CliException('Input was closed.');
+      }
+      final input = line.trim().toLowerCase();
 
       if (input.isEmpty) {
         return defaultValue;

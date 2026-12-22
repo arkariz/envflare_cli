@@ -149,7 +149,7 @@ void main() {
 
       expect((await envflare(['set', '-f', 'dev', 'A', 'x'])).exitCode, 0);
       expect(env(), 'A=x\n');
-      expect((await envflare(['set', 'A', '--', '-5'])).exitCode, 0);
+      expect((await envflare(['set', 'A', '--yes', '--', '-5'])).exitCode, 0);
       expect(env(), 'A=-5\n');
     }),
   );
@@ -177,10 +177,12 @@ void main() {
       Future<int> wizard(String answers) async =>
           (await envflare(['wizard'], input: answers)).exitCode;
 
-      expect(await wizard('1\ndev,prod-eu\nA\nn\n'), isNot(0));
+      expect(await wizard('1\ndev,prod-eu\n'), isNot(0)); // then input ends
       expect(dir.listSync(), isEmpty);
 
-      expect(await wizard('1\ndev,prod\nA,B\nn\n'), 0);
+      // Invalid answers are asked again; the values are left empty.
+      const answers = '1\ndev,prod-eu\ndev,prod\nmy-key\nA,B\n\n\n\n\n';
+      expect(await wizard(answers), 0);
       expect(File('.env.schema').readAsStringSync(), 'A\nB\n');
       expect(File('.envs/prod.env').readAsStringSync(), 'A=\nB=\n');
     }),
@@ -210,7 +212,13 @@ void main() {
       final r = await envflare(['generate'], environment: {'PATH': ''});
 
       expect(r.exitCode, isNot(0));
-      expect(r.stderr, contains('build_runner`'));
+      expect(
+        r.stderr,
+        allOf(
+          contains('build_runner`'),
+          contains('dart pub add envied dev:build_runner dev:envied_generator'),
+        ),
+      );
     }),
   );
 
@@ -230,7 +238,7 @@ void main() {
 
       // The wizard asks again instead of failing halfway.
       final r = await envflare(['wizard'], input: '3\nPORT:int\nx\n80\nn\n');
-      expect(r.exitCode, 0);
+      expect(r.exitCode, 0, reason: r.stderr);
       expect(env(), 'DEBUG=true\nPORT=80\n');
     }),
   );
@@ -330,6 +338,150 @@ void main() {
       expect(r.exitCode, isNot(0));
       expect(r.stdout, isEmpty);
       expect(r.stderr, allOf(contains('--nope'), isNot(contains('Exception'))));
+    }),
+  );
+
+  group('values are not lost by accident', () {
+    // The subprocess has no terminal, so it can't ask and must refuse.
+    Future<void> setUpValues() async {
+      await envflare(['init']);
+      await envflare(['flavor', 'add', 'dev']);
+      await envflare(['flavor', 'add', 'prod']);
+      await envflare(['add', 'A']);
+      await envflare(['set', 'A', 'one', '-f', 'dev']);
+      await envflare(['set', 'A', 'two', '-f', 'prod']);
+    }
+
+    String env(String flavor) => File('.envs/$flavor.env').readAsStringSync();
+
+    test(
+      'set without a flavor needs --yes to replace a different value',
+      () => inSandbox((_) async {
+        await setUpValues();
+
+        final refused = await envflare(['set', 'A', 'one']);
+        expect(refused.exitCode, isNot(0));
+        expect(refused.stderr, allOf(contains('in: prod'), contains('--yes')));
+        expect([env('dev'), env('prod')], ['A=one\n', 'A=two\n']);
+
+        expect((await envflare(['set', 'A', 'x', '-f', 'dev'])).exitCode, 0);
+        final forced = await envflare(['set', 'A', 'y', '--yes']);
+        expect(forced.stdout, contains('Updated A in: dev, prod'));
+        expect([env('dev'), env('prod')], ['A=y\n', 'A=y\n']);
+        expect((await envflare(['set', 'A', 'y'])).exitCode, 0);
+      }),
+    );
+
+    test(
+      'remove and flavor remove need --yes when there are values',
+      () => inSandbox((_) async {
+        await setUpValues();
+
+        expect((await envflare(['remove', 'A'])).stderr, contains('dev, prod'));
+        final flavor = await envflare(['flavor', 'remove', 'prod']);
+        expect(flavor.stderr, allOf(contains('prod of: A'), contains('--yes')));
+        expect([env('dev'), env('prod')], ['A=one\n', 'A=two\n']);
+
+        final removed = await envflare(['flavor', 'remove', 'prod', '-y']);
+        expect(removed.exitCode, 0);
+        expect((await envflare(['remove', 'A', '-y'])).exitCode, 0);
+        expect(env('dev'), isEmpty);
+      }),
+    );
+
+    test(
+      'set tells that a shared value no longer applies',
+      () => inSandbox((_) async {
+        await envflare(['init']);
+        await envflare(['flavor', 'add', 'dev']);
+        await envflare(['add', 'A']);
+        await envflare(['set', 'A', 'common', '--shared']);
+
+        expect(
+          (await envflare(['set', 'A', 'own'])).stdout,
+          contains('shared value of A no longer applies'),
+        );
+      }),
+    );
+
+    // Regression: add and flavor add replaced a hand-written value with nothing.
+    test(
+      'add and flavor add keep a value that is already in the file',
+      () => inSandbox((_) async {
+        await envflare(['init']);
+        Directory('.envs').createSync();
+        File('.envs/dev.env').writeAsStringSync('A=one\nB=two\n');
+        await envflare(['add', 'A']);
+        await envflare(['flavor', 'add', 'dev']);
+        await envflare(['add', 'B']);
+
+        expect(env('dev'), 'A=one\nB=two\n');
+      }),
+    );
+
+    test(
+      'the wizard removes a key only after an explicit yes',
+      () => inSandbox((_) async {
+        await setUpValues();
+
+        await envflare(['wizard'], input: '5\n\n');
+        await envflare(['wizard'], input: '5\n');
+        expect(env('dev'), 'A=one\n');
+
+        await envflare(['wizard'], input: '5\ny\n');
+        expect(env('dev'), isEmpty);
+      }),
+    );
+  });
+
+  test(
+    'the wizard sets up a project with values, and changes one later',
+    () => inSandbox((_) async {
+      final setup = await envflare([
+        'wizard',
+      ], input: '1\ndev,prod\nA,PORT:int\na1\nx\n1\na2\n2\nn\n');
+      expect(setup.exitCode, 0, reason: setup.stderr);
+      expect(setup.stdout, contains('Generate the Dart code now?'));
+      expect((await envflare(['validate'])).exitCode, 0);
+
+      // Set a value > PORT > prod
+      await envflare(['wizard'], input: '4\n2\n2\n3\nn\n');
+      expect(File('.envs/dev.env').readAsStringSync(), 'A=a1\nPORT=1\n');
+      expect(File('.envs/prod.env').readAsStringSync(), 'A=a2\nPORT=3\n');
+    }),
+  );
+
+  test(
+    'errors name the next step',
+    () => inSandbox((dir) async {
+      Future<String> error(List<String> args) async {
+        final r = await envflare(args);
+        expect(r.exitCode, isNot(0), reason: '$args');
+        return r.stderr;
+      }
+
+      expect(await error(['validate']), contains('envflare init'));
+      await envflare(['init']);
+      expect(await error(['validate']), contains('envflare flavor add'));
+      await envflare(['flavor', 'add', 'dev']);
+      expect(await error(['set', 'A', '1']), contains('envflare add A'));
+      await envflare(['add', 'A']);
+      expect(
+        await error(['set', 'A', '1', '-f', 'x']),
+        contains('Flavors: dev'),
+      );
+      // Checked before the slow build.
+      expect(await error(['generate']), contains('envflare set <KEY>'));
+
+      final root = Directory.current;
+      Directory.current = Directory('lib')..createSync();
+      expect(await error(['list']), contains('run envflare from there'));
+      expect(await error(['init']), contains('run envflare from there'));
+      expect(Directory.current.listSync(), isEmpty);
+      // A package of its own, as in a monorepo.
+      File('pubspec.yaml').writeAsStringSync('name: sub\n');
+      expect((await envflare(['init'])).exitCode, 0);
+      Directory.current = root;
     }),
   );
 }

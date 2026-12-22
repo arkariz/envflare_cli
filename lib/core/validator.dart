@@ -12,10 +12,21 @@ class Validator {
   /// success for valid flavors and throws [CliException] with detailed error
   /// information for invalid flavors, or if there are no flavors to check.
   static void validateAll() {
-    final schema = Schema.load();
-    final flavors = EnvFile.flavors();
-    if (flavors.isEmpty) throw CliException('No flavors configured');
+    final problems = findProblems(onValid: (f) => Logger.success('$f valid'));
+    if (problems.isNotEmpty) {
+      throw CliException(
+        "ENV files validation failed:\n\n${problems.join('\n\n')}\n\n"
+        'Set a value with "envflare set <KEY> <VALUE> --flavor <NAME>".',
+      );
+    }
+  }
 
+  /// Describes what is wrong in each flavor. Empty if everything is valid.
+  ///
+  /// Calls [onValid] for each flavor without problems.
+  static List<String> findProblems({void Function(String flavor)? onValid}) {
+    final schema = Schema.load();
+    final flavors = EnvFile.requireFlavors();
     final problems = <String>[];
 
     for (final flavor in flavors) {
@@ -45,14 +56,10 @@ class Validator {
         );
       }
       if (emptyKeys.isEmpty && wrongTypes.isEmpty) {
-        Logger.success('$flavor valid');
+        onValid?.call(flavor);
       }
     }
 
-    if (problems.isNotEmpty) {
-      throw CliException(
-        "ENV files validation failed:\n\n${problems.join('\n\n')}",
-      );
-    }
+    return problems;
   }
 }

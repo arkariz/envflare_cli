@@ -82,7 +82,7 @@ class Schema {
     final file = File(path);
 
     if (!file.existsSync()) {
-      throw CliException('Missing schema');
+      throw Project.missing(path);
     }
 
     return file

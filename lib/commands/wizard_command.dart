@@ -3,6 +3,7 @@ import 'package:envflare_cli/commands/wizard/wizard_init_command.dart';
 import 'package:envflare_cli/commands/wizard/wizard_add_flavor_command.dart';
 import 'package:envflare_cli/commands/wizard/wizard_add_env_key_command.dart';
 import 'package:envflare_cli/commands/wizard/wizard_remove_env_key_command.dart';
+import 'package:envflare_cli/commands/wizard/wizard_set_value_command.dart';
 import 'package:envflare_cli/core/index.dart';
 
 class WizardCommand extends BaseCommand {
@@ -28,6 +29,7 @@ class WizardCommand extends BaseCommand {
       'Initialize project with flavors and keys',
       'Add a new flavor',
       'Add a new environment variable key',
+      'Set a value',
       'Remove an environment variable key',
     ];
 
@@ -45,15 +47,23 @@ class WizardCommand extends BaseCommand {
       case 'Add a new environment variable key':
         await WizardAddEnvKeyCommand().execute(args);
         break;
+      case 'Set a value':
+        await WizardSetValueCommand().execute(args);
+        break;
       case 'Remove an environment variable key':
         await WizardRemoveEnvKeyCommand().execute(args);
         break;
     }
 
-    final generate = Interactive.confirm(
-      'Do you want to generate the .env files?',
-    );
-    if (generate) {
+    Logger.plain('');
+    if (EnvFile.flavors().isEmpty || Validator.findProblems().isNotEmpty) {
+      Logger.info(
+        'Some values are still missing. Run "envflare validate" to see which, and "envflare generate" once they are set.',
+      );
+      return;
+    }
+
+    if (Interactive.confirm('Generate the Dart code now?')) {
       await EnvGenerateCommand().execute(args);
     }
   }

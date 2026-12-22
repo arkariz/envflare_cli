@@ -14,6 +14,12 @@ class EnvRemoveCommand extends BaseCommand {
   @override
   void configure(parser) {
     parser.addFlag('help', abbr: 'h', help: 'Show help');
+    parser.addFlag(
+      'yes',
+      abbr: 'y',
+      negatable: false,
+      help: 'Remove values without asking',
+    );
   }
 
   @override
@@ -25,6 +31,21 @@ class EnvRemoveCommand extends BaseCommand {
     }
 
     final key = args.rest.single;
+    if (!Schema.load().any((field) => field.key == key)) {
+      throw CliException('Key "$key" not found in schema');
+    }
+
+    final places = [
+      if (EnvFile.sharedVariables()[key]?.trim().isNotEmpty ?? false) 'shared',
+      ...EnvFile.flavorsWithValue(key),
+    ];
+    if (places.isNotEmpty) {
+      Interactive.confirmLoss(
+        'This deletes the value of $key in: ${places.join(', ')}',
+        yes: args['yes'],
+      );
+    }
+
     Schema.removeKey(key);
     EnvFile.removeVariable(key);
 

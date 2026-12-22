@@ -18,8 +18,10 @@ class WizardAddFlavorCommand extends BaseCommand {
     Logger.plain('🍦 Add a new flavor');
     Logger.plain('');
 
-    final name = Interactive.ask('Flavor name');
-    Config.addFlavor(name);
+    final name = Interactive.askUntilValid('Flavor name', (input) {
+      Config.addFlavor(input);
+      return input;
+    });
 
     // Ask for values for each schema key
     if (schema.isNotEmpty) {
@@ -31,9 +33,7 @@ class WizardAddFlavorCommand extends BaseCommand {
         final isShared = shared.containsKey(field.key);
         final hint = isShared ? ' (press Enter to use the shared value)' : '';
         final value = Interactive.askValue('  ${field.key}$hint', field);
-        // An empty entry would override the shared value.
-        if (isShared && value.trim().isEmpty) continue;
-        EnvFile.addVariable(flavor: name, key: field.key, value: value);
+        EnvFile.addAnswer(flavor: name, key: field.key, value: value);
       }
     }
 

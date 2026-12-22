@@ -16,6 +16,7 @@ class InitCommand extends BaseCommand {
 
   @override
   Future<void> execute(args) async {
+    Project.checkCanInit();
     Config.init();
     Schema.init();
     final ignored = Gitignore.init();
@@ -23,6 +24,9 @@ class InitCommand extends BaseCommand {
     Logger.success('Initialized');
     if (ignored.isNotEmpty) {
       Logger.info('Added to .gitignore: ${ignored.join(', ')}');
+    }
+    if (EnvFile.flavors().isEmpty) {
+      Logger.info('Next: envflare flavor add <NAME>, then envflare add <KEY>');
     }
   }
 }

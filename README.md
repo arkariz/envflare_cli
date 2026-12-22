@@ -98,6 +98,7 @@ This launches an interactive menu where you can:
 | Initialize project with flavors and keys | Set up your project from scratch with flavors and environment variables |
 | Add a new flavor | Add a new flavor (e.g., staging, prod) to your configuration |
 | Add a new environment variable key | Add a new environment variable to all flavors |
+| Set a value | Change the value of a key for one flavor, or a shared value |
 | Remove an environment variable key | Remove an environment variable from all flavors |
 
 #### Initialize Project
@@ -105,7 +106,7 @@ This launches an interactive menu where you can:
 envflare wizard
 → Select: "Initialize project with flavors and keys"
 ```
-Guides you through creating and configuring your `.env.schema` and `.envflare_cli.json`.
+Guides you through creating your `.env.schema` and `.envflare_cli.json`, and setting a value for each flavor.
 
 #### Add a Flavor
 ```bash
@@ -180,6 +181,8 @@ envflare list --show-values
 envflare remove API_URL
 ```
 
+The files in `.envs` are not in version control, so a lost value can't be restored. envflare therefore asks first when `remove` or `flavor remove` would delete a value, and when `set` without `--flavor` would replace a different one. Add `--yes` to skip the question; without a terminal, such as in a script, the command fails unless you do.
+
 #### Names and Special Characters
 
 - Flavor names use letters, digits and `_`, and start with a letter. Keys do too, and must also work as a Dart field name (`API_URL` becomes `apiUrl`), so `CLASS` or `FLAVOR` is rejected.
@@ -221,7 +224,7 @@ envflare validate
 # Generate Dart code from .env files
 envflare generate
 ```
-Creates environment classes using the `envied` package for secure variable access. Choose the flavor with `--dart-define=FLAVOR=prod`. Without it, the first flavor is used; an unknown name throws an error when `Env()` is first used. See [Security](#-security) section for details on how `envied` protects your environment variables.
+Checks the values like `envflare validate` first, then creates environment classes using the `envied` package for secure variable access. Choose the flavor with `--dart-define=FLAVOR=prod`. Without it, the first flavor is used; an unknown name throws an error when `Env()` is first used. See [Security](#-security) section for details on how `envied` protects your environment variables.
 
 ## 📚 Example Workflows
 

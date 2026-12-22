@@ -19,10 +19,9 @@ class WizardAddEnvKeyCommand extends BaseCommand {
     Logger.plain('');
 
     // Add to schema
-    final field = Schema.addKey(
-      Interactive.ask(
-        'Environment variable key name (add :int, :double or :bool for a type)',
-      ),
+    final field = Interactive.askUntilValid(
+      'Environment variable key name (add :int, :double or :bool for a type)',
+      Schema.addKey,
     );
     final key = field.key;
     Logger.info('Added "$key" to schema');
@@ -34,7 +33,7 @@ class WizardAddEnvKeyCommand extends BaseCommand {
 
     for (final flavor in flavors) {
       final value = Interactive.askValue('  $flavor', field);
-      EnvFile.addVariable(flavor: flavor, key: key, value: value);
+      EnvFile.addAnswer(flavor: flavor, key: key, value: value);
     }
 
     Logger.success('Key "$key" added to schema and all flavors');

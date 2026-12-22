@@ -18,7 +18,7 @@ class Config {
     final file = File(path);
 
     if (!file.existsSync()) {
-      throw CliException('Missing .envflare_cli.json');
+      throw Project.missing(path);
     }
 
     return jsonDecode(file.readAsStringSync());
@@ -46,7 +46,9 @@ class Config {
   /// Throws [CliException] if the flavor does not exist.
   static void removeFlavor(String name) {
     if (!_isFlavorExists(name)) {
-      throw CliException('Flavor "$name" not found');
+      throw CliException(
+        'Flavor "$name" not found. Flavors: ${getFlavors().join(', ')}',
+      );
     }
 
     final flavors = getFlavors()..remove(name);

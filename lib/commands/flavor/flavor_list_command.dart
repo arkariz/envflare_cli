@@ -15,7 +15,7 @@ class FlavorListCommand extends BaseCommand {
     final flavors = Config.getFlavors();
 
     if (flavors.isEmpty) {
-      Logger.error('No flavors found');
+      Logger.info('No flavors yet. Add one with "envflare flavor add <NAME>".');
       return;
     }
 

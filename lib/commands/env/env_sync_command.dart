@@ -16,18 +16,9 @@ class EnvSyncCommand extends BaseCommand {
   @override
   Future<void> execute(args) async {
     final schema = Schema.load();
-    final shared = EnvFile.sharedVariables();
-
     for (final flavor in EnvFile.flavors()) {
-      final env = EnvFile.getEnvKeyPair(flavor);
-
       for (final field in schema) {
-        // An empty entry would override the shared value.
-        if (env.containsKey(field.key) || shared.containsKey(field.key)) {
-          continue;
-        }
-
-        EnvFile.addVariable(flavor: flavor, key: field.key);
+        EnvFile.addMissing(flavor: flavor, key: field.key);
       }
     }
 

@@ -18,6 +18,8 @@ class EnvGenerateCommand extends BaseCommand {
 
   @override
   Future<void> execute(args) async {
+    // envied would only fail after a slow build, or accept an empty string.
+    Validator.validateAll();
     EnviedGenerator.generate();
 
     Logger.info('Running build_runner to generate code...');
@@ -39,10 +41,35 @@ class EnvGenerateCommand extends BaseCommand {
     if (result.exitCode != 0) {
       // build_runner prints build errors to stdout.
       final output = '${result.stdout}\n${result.stderr}'.trim();
-      throw CliException('Code generation failed:\n\n$output');
+      throw CliException('Code generation failed:\n\n$output${_packageHint()}');
+    }
+
+    // Without envied_generator the build succeeds but creates nothing.
+    if (!File('lib/env/env.g.dart').existsSync()) {
+      throw CliException(
+        'build_runner did not create lib/env/env.g.dart${_packageHint()}',
+      );
     }
 
     Logger.success('Generated successfully');
+  }
+
+  /// How to add the packages that `pubspec.yaml` lacks, or an empty string.
+  static String _packageHint() {
+    final pubspec = File('pubspec.yaml');
+    if (!pubspec.existsSync()) {
+      return '\n\nThere is no pubspec.yaml here: run envflare in the root of your project.';
+    }
+
+    final content = pubspec.readAsStringSync();
+    final missing = ['envied', 'dev:build_runner', 'dev:envied_generator']
+        .where((package) {
+          final name = package.split(':').last;
+          return !RegExp('^\\s+$name:', multiLine: true).hasMatch(content);
+        });
+    return missing.isEmpty
+        ? ''
+        : '\n\nAdd the missing packages: dart pub add ${missing.join(' ')}';
   }
 
   /// The `dart` of the SDK that runs envflare, which may not be on the PATH (fvm).

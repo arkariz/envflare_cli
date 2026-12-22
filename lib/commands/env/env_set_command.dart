@@ -22,6 +22,12 @@ class EnvSetCommand extends BaseCommand {
       negatable: false,
       help: 'Set one value that every flavor inherits',
     );
+    parser.addFlag(
+      'yes',
+      abbr: 'y',
+      negatable: false,
+      help: 'Overwrite different values without asking',
+    );
   }
 
   @override
@@ -39,7 +45,9 @@ class EnvSetCommand extends BaseCommand {
 
     final field = Schema.load().where((field) => field.key == key).firstOrNull;
     if (field == null) {
-      throw CliException('Key "$key" not found in schema');
+      throw CliException(
+        'Key "$key" not found in schema. Add it with "envflare add $key".',
+      );
     }
     field.checkValue(value);
 
@@ -56,18 +64,34 @@ class EnvSetCommand extends BaseCommand {
       return;
     }
 
-    final flavors = EnvFile.flavors();
-    if (flavor != null) {
-      if (!flavors.contains(flavor)) {
-        throw CliException('Flavor "$flavor" not found');
-      }
+    if (flavor != null) EnvFile.checkFlavor(flavor);
+    final targets = flavor != null
+        ? <String>[flavor]
+        : EnvFile.requireFlavors();
 
-      EnvFile.addVariable(flavor: flavor, key: key, value: value);
-    } else {
-      if (flavors.isEmpty) throw CliException('No flavors configured');
-      EnvFile.createVariablesForFlavors(key: key, value: value);
+    // With --flavor the user named the value to replace.
+    if (flavor == null) {
+      final overwritten = EnvFile.flavorsWithValue(
+        key,
+      ).where((name) => EnvFile.getEnvKeyPair(name)[key] != value);
+      if (overwritten.isNotEmpty) {
+        Interactive.confirmLoss(
+          'This replaces a different value of $key in: ${overwritten.join(', ')}\n'
+          'Use --flavor <NAME> to change only one flavor.',
+          yes: args['yes'],
+        );
+      }
     }
 
-    Logger.success('Updated $key');
+    for (final target in targets) {
+      EnvFile.addVariable(flavor: target, key: key, value: value);
+    }
+
+    Logger.success('Updated $key in: ${targets.join(', ')}');
+    if (EnvFile.sharedVariables().containsKey(key)) {
+      Logger.info(
+        'The shared value of $key no longer applies there. Use --shared to change it for every flavor.',
+      );
+    }
   }
 }

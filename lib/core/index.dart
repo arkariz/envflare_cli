@@ -7,6 +7,7 @@ export 'interactive.dart';
 export 'logger.dart';
 export 'names.dart';
 export 'parser.dart';
+export 'project.dart';
 export 'schema.dart';
 export 'validator.dart';
 export 'writer.dart';
