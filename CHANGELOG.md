@@ -1,3 +1,8 @@
+## 1.2.0
+
+ - **FIX**: run generate without dart on the PATH and show build errors. ([d514f753](https://github.com/arkariz/envflare_cli/commit/d514f753db482361427724698f43276956a26e18))
+ - **FEAT**: reject an unknown FLAVOR and ignore env files in git. ([e3150b2b](https://github.com/arkariz/envflare_cli/commit/e3150b2b6aef572f06bec699be2a7ac24ca0e994))
+
 ## 1.1.1
 
  - **FIX**: keep env values intact and reject invalid input. ([3b03e016](https://github.com/arkariz/envflare_cli/commit/3b03e016282f5cd58081be24e407fecb938f9217))
