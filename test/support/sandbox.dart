@@ -41,12 +41,19 @@ class CliResult {
 /// Used by the end-to-end tests: it exercises argument parsing, output and the
 /// process exit code exactly as a user or a CI job sees them.
 ///
-/// [input] is typed into the interactive prompts.
-Future<CliResult> envflare(List<String> args, {String? input}) async {
-  final process = await Process.start(Platform.resolvedExecutable, [
-    p.join(_packageRoot, 'bin', 'envflare.dart'),
-    ...args,
-  ], workingDirectory: Directory.current.path);
+/// [input] is typed into the interactive prompts, and [environment] overrides
+/// environment variables.
+Future<CliResult> envflare(
+  List<String> args, {
+  String? input,
+  Map<String, String>? environment,
+}) async {
+  final process = await Process.start(
+    Platform.resolvedExecutable,
+    [p.join(_packageRoot, 'bin', 'envflare.dart'), ...args],
+    workingDirectory: Directory.current.path,
+    environment: environment,
+  );
   if (input != null) process.stdin.write(input);
   await process.stdin.close();
   final stderrDone = process.stderr.drain<void>();

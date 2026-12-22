@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:envflare_cli/commands/index.dart';
 import 'package:envflare_cli/core/index.dart';
+import 'package:path/path.dart' as p;
 
 class EnvGenerateCommand implements BaseCommand {
   @override
@@ -23,18 +24,33 @@ class EnvGenerateCommand implements BaseCommand {
     // which ignores options it does not know.
     final runId = DateTime.now().microsecondsSinceEpoch;
 
-    final result = await Process.run('dart', [
+    final dart = _dartExecutable();
+    final result = await Process.run(dart ?? 'dart', [
       'run',
       'build_runner',
       'build',
       '--define',
       'envied_generator:envied=envflare_run=$runId',
-    ], runInShell: true);
+    ], runInShell: dart == null);
 
     if (result.exitCode != 0) {
-      throw CliException(result.stderr);
+      // build_runner prints build errors to stdout.
+      final output = '${result.stdout}\n${result.stderr}'.trim();
+      throw CliException('Code generation failed:\n\n$output');
     }
 
     Logger.success('Generated successfully');
+  }
+
+  /// The `dart` of the SDK that runs envflare, which may not be on the PATH (fvm).
+  ///
+  /// Returns null if there is none next to the running executable, for example
+  /// when envflare was compiled to a native executable.
+  static String? _dartExecutable() {
+    final dart = p.join(
+      p.dirname(Platform.resolvedExecutable),
+      Platform.isWindows ? 'dart.exe' : 'dart',
+    );
+    return File(dart).existsSync() ? dart : null;
   }
 }

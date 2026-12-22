@@ -185,4 +185,32 @@ void main() {
       expect(File('.envs/prod.env').readAsStringSync(), 'A=\nB=\n');
     }),
   );
+
+  test(
+    'init adds the files with values to .gitignore',
+    () => inSandbox((_) async {
+      final r = await envflare(['init']);
+
+      expect(r.stdout, contains('Added to .gitignore'));
+      expect(File('.gitignore').readAsStringSync(), contains('.envs/\n'));
+    }),
+  );
+
+  // Regression: generate looked up `dart` on the PATH, which fvm does not set.
+  // The sandbox has no build_runner, so dart itself must be what reports that.
+  test(
+    'generate finds dart without a PATH and reports why it failed',
+    () => inSandbox((_) async {
+      File(
+        'pubspec.yaml',
+      ).writeAsStringSync('name: sandbox\nenvironment:\n  sdk: ^3.9.0\n');
+      await envflare(['init']);
+      await envflare(['flavor', 'add', 'dev']);
+
+      final r = await envflare(['generate'], environment: {'PATH': ''});
+
+      expect(r.exitCode, isNot(0));
+      expect(r.stdout, contains('build_runner`'));
+    }),
+  );
 }
