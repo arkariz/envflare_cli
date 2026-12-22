@@ -1,3 +1,7 @@
+## 1.5.0
+
+ - **FEAT**: protect values from accidental loss and guide first-time setup. ([0fbfea95](https://github.com/arkariz/envflare_cli/commit/0fbfea95293a03337a59e438289167527bc825f8))
+
 ## 1.4.0
 
  - **FEAT**: add --version, describe commands in help and print errors to stderr. ([a09137cd](https://github.com/arkariz/envflare_cli/commit/a09137cd17ee5bae3f6a68b94ed35f217f397258))
