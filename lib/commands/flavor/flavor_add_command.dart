@@ -17,10 +17,12 @@ class FlavorAddCommand implements BaseCommand {
     }
 
     final name = args.rest.single;
+    // Load the schema first, so a missing one doesn't leave a half-added flavor.
+    final schema = Schema.load();
     Config.addFlavor(name);
 
     final shared = EnvFile.sharedVariables();
-    for (final field in Schema.load()) {
+    for (final field in schema) {
       // An empty entry would override the shared value.
       if (shared.containsKey(field.key)) continue;
       EnvFile.addVariable(flavor: name, key: field.key);

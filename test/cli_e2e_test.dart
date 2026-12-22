@@ -213,4 +213,45 @@ void main() {
       expect(r.stdout, contains('build_runner`'));
     }),
   );
+
+  test(
+    'typed keys reject a value of another type',
+    () => inSandbox((_) async {
+      await envflare(['init']);
+      await envflare(['flavor', 'add', 'dev']);
+      expect((await envflare(['add', 'DEBUG:bool'])).exitCode, 0);
+      String env() => File('.envs/dev.env').readAsStringSync();
+      expect(env(), 'DEBUG=\n');
+
+      expect((await envflare(['set', 'DEBUG', 'yes'])).exitCode, isNot(0));
+      expect(env(), 'DEBUG=\n');
+      expect((await envflare(['set', 'DEBUG', 'true'])).exitCode, 0);
+      expect((await envflare(['validate'])).exitCode, 0);
+
+      // The wizard asks again instead of failing halfway.
+      final r = await envflare(['wizard'], input: '3\nPORT:int\nx\n80\nn\n');
+      expect(r.exitCode, 0);
+      expect(env(), 'DEBUG=true\nPORT=80\n');
+    }),
+  );
+
+  // Regression: the flavor was saved before the missing schema was noticed.
+  test(
+    'flavor add without a schema changes nothing',
+    () => inSandbox((_) async {
+      File('.envflare_cli.json').writeAsStringSync('{"flavors":[]}');
+
+      expect((await envflare(['flavor', 'add', 'dev'])).exitCode, isNot(0));
+      expect(File('.envflare_cli.json').readAsStringSync(), '{"flavors":[]}');
+    }),
+  );
+
+  test(
+    'list fails for an unknown flavor',
+    () => inSandbox((_) async {
+      await envflare(['init']);
+
+      expect((await envflare(['list', '-f', 'nope'])).exitCode, isNot(0));
+    }),
+  );
 }

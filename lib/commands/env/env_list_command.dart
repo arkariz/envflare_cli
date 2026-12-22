@@ -21,6 +21,10 @@ class EnvListCommand implements BaseCommand {
 
     // If flavor is specified, show variables for that flavor only
     if (flavor != null) {
+      if (!EnvFile.flavors().contains(flavor)) {
+        throw CliException('Flavor "$flavor" not found');
+      }
+
       EnvFile.getResolvedKeyPair(
         flavor,
       ).forEach((key, value) => Logger.info('$key=$value'));
